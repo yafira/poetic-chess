@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>poetic chess</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>poetic chess</h1>
+    <p>every move writes a line. no clock, take your time.</p>
+  </header>
+  <main>
+    <section class="board-col">
+      <p id="status" aria-live="polite"></p>
+      <div id="board"></div>
+      <div class="controls">
+        <button class="btn" id="new" type="button">new game</button>
+        <button class="btn" id="resign" type="button">resign</button>
+        <button class="btn" id="copy" type="button">copy poem</button>
+      </div>
+      <div class="net">
+        <p id="netinfo" aria-live="polite">local game. play on this screen, or start a room for a friend.</p>
+        <div class="controls">
+          <button class="btn" id="host" type="button">start a room</button>
+          <input class="code" id="code" type="text" placeholder="room code" aria-label="room code" maxlength="8" autocomplete="off">
+          <button class="btn" id="join" type="button">join</button>
+        </div>
+      </div>
+    </section>
+    <aside class="panel" aria-label="poem">
+      <h2 id="ptitle">the poem, so far</h2>
+      <div class="poem" id="poem"></div>
+    </aside>
+  </main>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
