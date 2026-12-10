@@ -393,6 +393,7 @@ function hostRoom() {
   peer = new Peer(ROOM + roomCode);
   myColor = "w";
   setNet(`room ${roomCode}. waiting for a friend to join.`);
+  document.getElementById("copycode").hidden = false;
   peer.on("connection", (c) => attach(c, true));
   peer.on("error", (err) => setNet(`could not start room: ${err.type}`));
 }
@@ -479,6 +480,13 @@ function handle(msg) {
   renderAll();
 }
 
+function addCoord(btn, text, kind) {
+  const span = document.createElement("span");
+  span.className = `coord ${kind}`;
+  span.textContent = text;
+  btn.appendChild(span);
+}
+
 function renderBoard() {
   const board = document.getElementById("board");
   board.innerHTML = "";
@@ -507,6 +515,9 @@ function renderBoard() {
       );
       if (p)
         btn.innerHTML = `<svg class="piece${justMoved === name ? " glow" : ""} ${p.color === "w" ? "w" : "b"}" viewBox="0 0 40 40" aria-hidden="true">${SHAPES[p.type]}</svg>`;
+      // rank numbers down the left edge, file letters along the bottom
+      if (c === 0) addCoord(btn, String(8 - fr), "rank");
+      if (r === 7) addCoord(btn, FILES[fc], "file");
       btn.addEventListener("click", () => onSquare(name));
       board.appendChild(btn);
     }
@@ -634,7 +645,13 @@ function renderMoves() {
     mv.textContent = san;
     list.appendChild(mv);
   });
-  last.textContent = `last move: ${history[history.length - 1]}`;
+  // the last move in plain words: who moved what, and where to where
+  if (lastMove) {
+    const side = lastMove.color === "w" ? "white" : "black";
+    last.textContent = `last move: ${side} ${NAMES[lastMove.piece]}, ${lastMove.from} to ${lastMove.to}`;
+  } else {
+    last.textContent = `last move: ${history[history.length - 1]}`;
+  }
   list.querySelector(".last").scrollIntoView({ block: "nearest" });
 }
 
@@ -862,6 +879,21 @@ document.getElementById("copy").addEventListener("click", async (e) => {
   }
   setTimeout(() => {
     btn.textContent = "copy poem";
+  }, 1600);
+});
+
+// copies the room code so a friend can join
+document.getElementById("copycode").addEventListener("click", async (e) => {
+  const btn = e.currentTarget;
+  if (!roomCode) return;
+  try {
+    await navigator.clipboard.writeText(roomCode);
+    btn.textContent = "copied";
+  } catch (err) {
+    btn.textContent = "copy failed";
+  }
+  setTimeout(() => {
+    btn.textContent = "copy code";
   }, 1600);
 });
 

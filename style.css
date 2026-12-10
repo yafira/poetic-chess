@@ -122,6 +122,25 @@ main {
 .sq.dk {
   background: var(--dark);
 }
+.coord {
+  position: absolute;
+  font-size: 11px;
+  line-height: 1;
+  color: #4a2c63;
+  opacity: 0.75;
+  pointer-events: none;
+}
+.sq.dk .coord {
+  color: #e4d6f4;
+}
+.coord.rank {
+  left: 5px;
+  top: 5px;
+}
+.coord.file {
+  right: 5px;
+  bottom: 4px;
+}
 .sq:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: -3px;
