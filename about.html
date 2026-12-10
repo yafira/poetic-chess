@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>about · poetic chess</title>
+    <meta name="description" content="how poetic chess works, and how chess, computing and poetry are connected." />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1>poetic chess</h1>
+        <p>about the game</p>
+      </header>
+      <article class="about">
+        <h2>how it works</h2>
+        <p>
+          poetic chess is a normal game of chess. you can play against the
+          computer, play on the same screen, or start a room and play a friend.
+        </p>
+        <p>
+          every move you make is judged as calm, good or bad. a capture or a
+          check is good. a move that leaves your piece open to a capture is bad.
+          everything else is calm. each move adds one line to a poem, and the
+          line names the piece that moved.
+        </p>
+        <p>
+          the story moves forward as you play. every three good or bad moves
+          bring the story to a new stage, and each stage makes the lines more
+          dramatic. the genre sets the mood: quiet, romantic, tragic, horror or
+          heroic. you can pick one, or leave it on auto and the game picks from
+          how the match is going. falling a rook or more behind leans toward
+          horror, and winning the whole way leans toward heroic.
+        </p>
+        <p>
+          while you play, the panel shows only the good and bad moves, colored
+          so you can tell them apart. when the game ends, you can read the whole
+          poem, or copy it.
+        </p>
+        <p>
+          the lines are built from word lists for each genre, plus a small
+          <a href="https://en.wikipedia.org/wiki/Markov_chain">markov chain</a>
+          that learns which word pairs tend to follow each other in that genre
+          and stitches together new lines from them. the chain keeps the lines
+          close to the genre's own voice, even when the exact sentence is new.
+        </p>
+
+        <h2>fun facts</h2>
+        <ul>
+          <li>
+            in 1950 claude shannon estimated that a chess game has at least
+            10<sup>120</sup> possible versions.
+            <a href="https://en.wikipedia.org/wiki/Shannon_number">source: shannon number</a>
+            the observable universe has roughly 10<sup>80</sup> atoms, so the
+            number is far larger than that.
+            <a href="https://www.chess.com/blog/JasminOcelli/the-limits-of-comprehension">source: chess.com</a>
+          </li>
+          <li>
+            alan turing and david champernowne designed a chess program in 1948,
+            before any computer could run it. in 1952 turing played it by hand,
+            working through its steps on paper, and it took about half an hour per
+            move.
+            <a href="https://en.wikipedia.org/wiki/Turochamp">source: turochamp</a>
+            <a href="https://www.history.com/articles/in-1950-alan-turing-created-a-chess-computer-program-that-prefigured-a-i">source: history.com</a>
+          </li>
+          <li>
+            a typical chess position has about 35 legal moves to choose from.
+            that many options grow fast, so a program can't check every future and
+            has to choose which moves to look at.
+            <a href="https://en.wikipedia.org/wiki/Branching_factor">source: branching factor</a>
+          </li>
+          <li>
+            in 1997 ibm's deep blue beat garry kasparov, the reigning world
+            champion, in a six game match. it was the first machine to do that.
+            <a href="https://spectrum.ieee.org/the-institute/ieee-history/how-ibms-deep-blue-beat-world-champion-chess-player-garry-kasparov">source: ieee spectrum</a>
+          </li>
+          <li>
+            the word checkmate most likely comes from the persian phrase shah
+            mat, which is usually translated as "the king is helpless". scholars
+            still argue about the exact meaning.
+            <a href="https://en.wikipedia.org/wiki/Checkmate">source: checkmate</a>
+            <a href="https://forward.com/culture/12371/the-shah-has-died-01046">source: forward</a>
+          </li>
+          <li>
+            vladimir nabokov, the author of lolita, composed chess problems
+            throughout his life. his novel the defense follows a chess master and
+            links its key events to moves from those problems.
+            <a href="https://en.wikipedia.org/wiki/The_Defense">source: the defense</a>
+          </li>
+        </ul>
+
+        <h2>chess and computing</h2>
+        <p>
+          chess helped start computer science as a field. shannon's 1950 paper
+          <a href="https://ebiquity.umbc.edu/paper/html/id/1225/Programming-a-Computer-for-Playing-Chess">programming a computer for playing chess</a>
+          is described as the paper that introduced computer chess.
+          <a href="https://en.wikipedia.org/wiki/Shannon_number">source: shannon number</a>
+        </p>
+        <p>
+          the core idea of a chess program is to look ahead. the program imagines
+          its own move, then the opponent's reply, and so on, and picks the
+          option that scores best for it.
+          <a href="https://www.fermatslibrary.com/s/programming-a-computer-for-playing-chess">source: fermat's library</a>
+          the number of options at each step is the branching factor, and a high
+          branching factor makes that search very expensive.
+          <a href="https://extension.wikiwand.com/en/Branching_factor">source: wikiwand</a>
+        </p>
+        <p>
+          turing saw chess as a test of machine intelligence. he thought of it as
+          a way to test the true strength of an artificial brain.
+          <a href="https://www.history.com/news/in-1950-alan-turing-created-a-chess-computer-program-that-prefigured-a-i">source: history.com</a>
+          deep blue later showed that a machine could reach that level of play,
+          and ibm describes the match as a turning point for computing.
+          <a href="https://ibm.com/history/deep-blue">source: ibm</a>
+        </p>
+
+        <h2>chess and poetry</h2>
+        <p>
+          chess and poetry both work inside strict rules. a few pieces and a
+          small board can produce a huge range of games, the same way a fixed set
+          of rules in a poem can produce many different verses.
+        </p>
+        <p>
+          nabokov saw the two as close. he said chess problems ask for the same
+          qualities as any serious art, and he compared composing them to
+          writing poetry.
+          <a href="https://en.chessbase.com/newsroom/post/nabokov-chess-composer?page=0">source: chessbase</a>
+        </p>
+        <p>
+          the defense uses chess the same way. the book's events follow the
+          moves of a chess problem, so the plot itself has a pattern you can
+          work out.
+          <a href="https://en.wikipedia.org/wiki/The_Defense">source: the defense</a>
+        </p>
+
+        <h2>poetry and computing</h2>
+        <p>
+          in 1843 ada lovelace published notes on charles babbage's analytical
+          engine. she wrote that the engine could weave algebraic patterns the way
+          a jacquard loom weaves flowers and leaves, and she is often called the
+          first programmer.
+          <a href="https://www.computerhistory.org/babbage/adalovelace/">source: computer history museum</a>
+          the jacquard loom was controlled by punched cards, an idea babbage
+          later used for his engine.
+          <a href="https://columbia.edu/cu/computinghistory/jacquard.html">source: columbia university</a>
+        </p>
+        <p>
+          in 1960 a group of french writers and mathematicians founded oulipo,
+          which writes under constraints. one of its best known tricks is the
+          lipogram, a text that leaves out one or more letters.
+          <a href="https://en.wikipedia.org/wiki/Oulipo">source: oulipo</a>
+          the idea is that a rule can push a writer toward ideas they would not
+          have reached on their own.
+        </p>
+
+        <h2>why poetry</h2>
+        <p>
+          a chess game is usually a race, and the moves are easy to forget. this
+          game gives every move a line, so each one has to be read. the game
+          becomes something you remember, not only something you finish.
+        </p>
+        <p>
+          the poem also keeps a record. the lines at the end tell the story of
+          the game in words, the way a score records a match in notation.
+        </p>
+
+        <p><a href="index.html">back to the game</a></p>
+      </article>
+    </div>
+  </body>
+</html>

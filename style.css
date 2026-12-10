@@ -765,3 +765,30 @@ h3 {
 header p {
   text-wrap: balance;
 }
+
+/* about page and the link to it */
+.about-link {
+  margin-top: 6px;
+  font-size: 13px;
+}
+.about-link a,
+.about a {
+  color: var(--accent);
+}
+.about {
+  width: min(640px, 92vw);
+  margin: 0 auto;
+  line-height: 1.75;
+}
+.about h2 {
+  margin: 32px 0 10px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--accent);
+}
+.about ul {
+  padding-left: 20px;
+}
+.about li {
+  margin-bottom: 10px;
+}
