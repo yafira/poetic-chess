@@ -1,3 +1,8 @@
+@font-face {
+  font-family: "Departure Mono";
+  src: url("fonts/departure-mono.woff2") format("woff2");
+  font-display: swap;
+}
 /* one dusk-plum world. lilac squares, soft pieces, one mint accent. */
 :root {
   --bg: #1c1427;
@@ -42,9 +47,15 @@ header {
 }
 h1 {
   margin: 0;
-  font-size: 22px;
-  font-weight: 500;
+  font-family: "Departure Mono", "IBM Plex Mono", monospace;
+  font-size: 28px;
+  font-weight: 400;
   letter-spacing: 0.02em;
+  color: var(--text);
+  text-shadow:
+    0 0 6px rgba(159, 220, 196, 0.8),
+    0 0 14px rgba(159, 220, 196, 0.5),
+    0 0 28px rgba(159, 220, 196, 0.3);
 }
 header p {
   margin: 4px 0 0;
@@ -121,6 +132,15 @@ main {
 }
 .sq.dk {
   background: var(--dark);
+}
+.roomcode {
+  font: inherit;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  border-bottom: 1px dotted var(--accent);
+  padding: 0 2px;
+  cursor: pointer;
 }
 .coord {
   position: absolute;

@@ -387,13 +387,35 @@ function newRoomCode() {
   return c;
 }
 
+// the room code is the copy button: click it to copy
+function showRoomCode(code) {
+  const el = document.getElementById("netinfo");
+  el.innerHTML = "";
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "roomcode";
+  btn.title = "copy room code";
+  btn.textContent = code;
+  btn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      btn.textContent = "copied";
+    } catch (err) {
+      btn.textContent = "copy failed";
+    }
+    setTimeout(() => {
+      btn.textContent = code;
+    }, 1600);
+  });
+  el.append("room ", btn, ". waiting for a friend to join.");
+}
+
 function hostRoom() {
   if (peer) peer.destroy();
   roomCode = newRoomCode();
   peer = new Peer(ROOM + roomCode);
   myColor = "w";
-  setNet(`room ${roomCode}. waiting for a friend to join.`);
-  document.getElementById("copycode").hidden = false;
+  showRoomCode(roomCode);
   peer.on("connection", (c) => attach(c, true));
   peer.on("error", (err) => setNet(`could not start room: ${err.type}`));
 }
@@ -879,21 +901,6 @@ document.getElementById("copy").addEventListener("click", async (e) => {
   }
   setTimeout(() => {
     btn.textContent = "copy poem";
-  }, 1600);
-});
-
-// copies the room code so a friend can join
-document.getElementById("copycode").addEventListener("click", async (e) => {
-  const btn = e.currentTarget;
-  if (!roomCode) return;
-  try {
-    await navigator.clipboard.writeText(roomCode);
-    btn.textContent = "copied";
-  } catch (err) {
-    btn.textContent = "copy failed";
-  }
-  setTimeout(() => {
-    btn.textContent = "copy code";
   }, 1600);
 });
 
