@@ -4,6 +4,8 @@ a chess board where every move writes a line of poetry. when the game ends, the 
 
 there's no clock, so take your time.
 
+![a game in progress, with the board, moves, and poem panel](screenshot.png)
+
 ## running it
 
 open `index.html` in a browser. there's no build step. the first time you load the page, you need an internet connection so it can fetch chess.js, peerjs and the fonts.
