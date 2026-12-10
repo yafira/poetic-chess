@@ -387,6 +387,114 @@ function autoGenre(color, bal, queenBack) {
 }
 
 // game state
+// computer opponent: plain minimax with alpha-beta pruning. no ai involved.
+// scores are in centipawns from white's side, so a positive score favors white.
+const WORTH = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
+const MATE = 100000;
+const LEVELS = {
+  easy: { depth: 1, slack: 120 },
+  medium: { depth: 2, slack: 25 },
+  hard: { depth: 3, slack: 0 },
+};
+let cpu = null; // the color the computer plays, or null when there is no computer
+let cpuTimer = null;
+let cpuLevel = LEVELS.medium;
+
+// material, plus a small bonus for pieces near the center
+function evaluate(g) {
+  let s = 0;
+  const b = g.board();
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const p = b[r][c];
+      if (!p) continue;
+      const center = 4 - Math.abs(3.5 - r) - Math.abs(3.5 - c);
+      const v = WORTH[p.type] + center * 4;
+      s += p.color === "w" ? v : -v;
+    }
+  }
+  return s;
+}
+
+// best score for the side to move, looking `depth` moves ahead
+function search(g, depth, alpha, beta) {
+  if (g.game_over()) {
+    if (g.in_checkmate()) return g.turn() === "w" ? -MATE - depth : MATE + depth;
+    return 0;
+  }
+  if (depth === 0) return evaluate(g);
+  const moves = g.moves({ verbose: true });
+  if (g.turn() === "w") {
+    let best = -Infinity;
+    for (const m of moves) {
+      g.move(m);
+      best = Math.max(best, search(g, depth - 1, alpha, beta));
+      g.undo();
+      alpha = Math.max(alpha, best);
+      if (alpha >= beta) break;
+    }
+    return best;
+  }
+  let best = Infinity;
+  for (const m of moves) {
+    g.move(m);
+    best = Math.min(best, search(g, depth - 1, alpha, beta));
+    g.undo();
+    beta = Math.min(beta, best);
+    if (alpha >= beta) break;
+  }
+  return best;
+}
+
+// scores every legal move and picks one of the best. easier levels accept
+// moves close to the best, so the games vary.
+function chooseMove(g, level) {
+  const me = g.turn();
+  const moves = g.moves({ verbose: true }).filter((m) => !m.promotion || m.promotion === "q");
+  const scored = moves.map((m) => {
+    g.move(m);
+    const v = search(g, level.depth - 1, -Infinity, Infinity);
+    g.undo();
+    return { m, v };
+  });
+  scored.sort((a, b) => (me === "w" ? b.v - a.v : a.v - b.v));
+  const top = scored[0].v;
+  const close = scored.filter((x) => Math.abs(x.v - top) <= level.slack);
+  return pick(close).m;
+}
+
+// the computer moves a moment after the player, so its turn reads as a turn
+function cpuTurn() {
+  if (!cpu || isOver() || game.turn() !== cpu) return;
+  clearTimeout(cpuTimer);
+  cpuTimer = setTimeout(() => {
+    if (!cpu || isOver() || game.turn() !== cpu) return;
+    const m = chooseMove(game, cpuLevel);
+    play(m.from, m.to);
+  }, 400);
+}
+
+// reads the opponent settings. the computer only plays in a game on this screen.
+function readOpponent() {
+  const vs = document.getElementById("opp").value;
+  const as = document.getElementById("as").value;
+  cpu = online() || vs !== "computer" ? null : as === "white" ? "b" : "w";
+  cpuLevel = LEVELS[document.getElementById("level").value];
+}
+
+function syncOpponentFields() {
+  const vs = document.getElementById("opp").value === "computer";
+  document.getElementById("level-field").hidden = !vs;
+  document.getElementById("as-field").hidden = !vs;
+}
+
+// joining or starting a room takes the game off the computer
+function leaveComputer() {
+  cpu = null;
+  document.getElementById("opp").value = "two";
+  syncOpponentFields();
+}
+
 let game = new Chess();
 let selected = null;
 let targets = [];
@@ -464,6 +572,7 @@ function hostRoom() {
   roomCode = newRoomCode();
   peer = new Peer(ROOM + roomCode);
   myColor = "w";
+  leaveComputer();
   showRoomCode(roomCode);
   peer.on("connection", (c) => attach(c, true));
   peer.on("error", (err) => setNet(`could not start room: ${err.type}`));
@@ -476,6 +585,7 @@ function joinRoom(code) {
   peer = new Peer();
   peer.on("open", () => {
     myColor = "b";
+    leaveComputer();
     attach(peer.connect(ROOM + code, { reliable: true }), false);
     setNet(`joining room ${code}`);
   });
@@ -609,6 +719,8 @@ function renderStatus() {
     text = "a quiet draw. the poem is finished.";
   else if (game.in_check()) text = `${who} to move. the king is watched.`;
   else text = `${who} to move.`;
+  if (cpu && !isOver())
+    text += game.turn() === cpu ? " the computer is thinking." : " your move.";
   if (online() && !isOver())
     text +=
       game.turn() === myColor ? " your move." : " waiting for your friend.";
@@ -812,6 +924,7 @@ function addLines(lines) {
 function onSquare(name) {
   if (isOver()) return;
   if (online() && game.turn() !== myColor) return;
+  if (cpu && game.turn() === cpu) return;
   const p = game.get(name);
   const mine = p && p.color === game.turn();
   if (selected) {
@@ -934,11 +1047,12 @@ function play(from, to) {
   send({ type: "move", from, to, lines });
   startWriting();
   renderAll();
+  cpuTurn();
 }
 
 function resign() {
   if (isOver()) return;
-  const loser = online() ? myColor : game.turn();
+  const loser = online() ? myColor : cpu ? other(cpu) : game.turn();
   const winner = loser === "w" ? "b" : "w";
   over = true;
   selected = null;
@@ -952,6 +1066,7 @@ function resign() {
 }
 
 function resetState() {
+  clearTimeout(cpuTimer);
   game = new Chess();
   selected = null;
   targets = [];
@@ -974,7 +1089,9 @@ function resetState() {
 function newGame() {
   resetState();
   send({ type: "new" });
+  readOpponent();
   renderAll();
+  cpuTurn();
 }
 
 document.getElementById("new").addEventListener("click", newGame);
@@ -1049,6 +1166,20 @@ document.addEventListener("keydown", (e) => {
 });
 enhanceSelect(document.getElementById("genre"));
 enhanceSelect(document.getElementById("temp"));
+enhanceSelect(document.getElementById("opp"));
+enhanceSelect(document.getElementById("level"));
+enhanceSelect(document.getElementById("as"));
+for (const id of ["opp", "level", "as"]) {
+  document.getElementById(id).addEventListener("change", () => {
+    syncOpponentFields();
+    if (online()) {
+      leaveComputer();
+      return;
+    }
+    newGame();
+  });
+}
+syncOpponentFields();
 
 document.getElementById("genre").addEventListener("change", (e) => {
   genre = e.target.value;
