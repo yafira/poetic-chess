@@ -305,6 +305,55 @@ const say = (pool, ctx) => {
   return `${fill(pick(pool), ctx)}, ${pick(VERB)}`;
 };
 
+// a word-level markov chain per genre, trained on that genre's own lines.
+// it makes new lines in the same voice; the lines still name the moving piece.
+const chains = {};
+
+function chainFor(genre) {
+  if (chains[genre]) return chains[genre];
+  const G = GENRES[genre];
+  // lines with a stage word need the story's mood, so they stay out of the chain
+  const lines = ["quiet", "capture", "loss", "check", "exposed", "climax"]
+    .flatMap((k) => G[k] || [])
+    .filter((line) => !line.includes("{stage}"));
+  const next = {};
+  const starts = [];
+  const ends = new Set();
+  lines.forEach((line) => {
+    const w = line.split(" ");
+    if (w.length < 3) return;
+    starts.push([w[0], w[1]]);
+    ends.add(w[w.length - 2] + " " + w[w.length - 1]);
+    for (let i = 0; i + 2 < w.length; i++) {
+      const key = w[i] + " " + w[i + 1];
+      (next[key] ||= []).push(w[i + 2]);
+    }
+  });
+  chains[genre] = { next, starts, ends };
+  return chains[genre];
+}
+
+// a new line from the genre's chain, or null if none came out well
+function chainLine(genre, ctx) {
+  const c = chainFor(genre);
+  for (let t = 0; t < 40; t++) {
+    const w = [...pick(c.starts)];
+    while (w.length < 14) {
+      const key = w[w.length - 2] + " " + w[w.length - 1];
+      if (c.ends.has(key) && w.length >= 6 && Math.random() < 0.5) break;
+      const opts = c.next[key];
+      if (!opts) break;
+      w.push(pick(opts));
+    }
+    // only finish on a word pair that ends a corpus line, so it reads as a whole line
+    const last = w[w.length - 2] + " " + w[w.length - 1];
+    if (w.length < 6 || !c.ends.has(last) || !w.join(" ").includes("{a}")) continue;
+    const line = fill(w.join(" "), ctx);
+    if (!story.used.includes(line)) return line;
+  }
+  return null;
+}
+
 const named = (c, t) => `the ${c === "w" ? "white" : "black"} ${NAMES[t]}`;
 const side = (c) => (c === "w" ? "white" : "black");
 const other = (c) => (c === "w" ? "b" : "w");
@@ -859,7 +908,9 @@ function buildLines(m) {
   } else if (history.length <= 2) {
     out.push(say(SHARED.open, ctx));
   } else {
-    out.push(say(stage === 2 ? G.climax : G.quiet, ctx));
+    // most calm lines come from the genre's own chain, the rest from its pools
+    const fresh = Math.random() < 0.6 ? chainLine(m.feel.genre, ctx) : null;
+    out.push(fresh ?? say(stage === 2 ? G.climax : G.quiet, ctx));
   }
   if (m.flags.includes("k") || m.flags.includes("q")) out.push(say(SHARED.castle, ctx));
   if (m.flags.includes("p")) out.push(say(SHARED.promo, ctx));
