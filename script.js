@@ -700,7 +700,13 @@ function renderMoves() {
   } else {
     last.textContent = `last move: ${history[history.length - 1]}`;
   }
-  list.querySelector(".last").scrollIntoView({ block: "nearest" });
+  // scroll only the move list, so the page itself doesn't jump
+  const latest = list.querySelector(".last");
+  if (latest.offsetTop < list.scrollTop) {
+    list.scrollTop = latest.offsetTop;
+  } else if (latest.offsetTop + latest.offsetHeight > list.scrollTop + list.clientHeight) {
+    list.scrollTop = latest.offsetTop + latest.offsetHeight - list.clientHeight;
+  }
 }
 
 function renderAll() {
@@ -710,6 +716,31 @@ function renderAll() {
   renderStatus();
   renderPoem();
   renderMoves();
+  renderSubtitle();
+}
+
+let subTimer = null;
+
+// when the board is maximized, the newest poem line flashes at the bottom of the page
+function renderSubtitle() {
+  const el = document.getElementById("subtitle");
+  const on = document.querySelector(".wrap").classList.contains("max");
+  if (!on || !beats.length) {
+    el.hidden = true;
+    el.classList.remove("show");
+    return;
+  }
+  const b = beats[beats.length - 1];
+  const wasHidden = el.hidden;
+  const changed = el.textContent !== b.text;
+  el.hidden = false;
+  el.className = "subtitle" + (b.j !== "calm" ? " " + b.j : "");
+  if (changed) el.textContent = b.text;
+  if (changed || wasHidden) {
+    el.classList.add("show");
+    clearTimeout(subTimer);
+    subTimer = setTimeout(() => el.classList.remove("show"), 4000);
+  }
 }
 
 function isOver() {
@@ -897,12 +928,87 @@ document
     joinRoom(document.getElementById("code").value),
   );
 
+// replaces a select's native menu with a styled one; the select stays the source of truth
+function enhanceSelect(sel) {
+  const wrap = document.createElement("div");
+  wrap.className = "dd";
+  sel.parentNode.insertBefore(wrap, sel);
+  wrap.appendChild(sel);
+  sel.classList.add("native");
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "dd-btn";
+  btn.setAttribute("aria-haspopup", "listbox");
+  btn.setAttribute("aria-expanded", "false");
+  const menu = document.createElement("ul");
+  menu.className = "dd-menu";
+  menu.setAttribute("role", "listbox");
+  menu.hidden = true;
+  const sync = () => {
+    btn.textContent = sel.options[sel.selectedIndex].textContent;
+    menu.querySelectorAll("button").forEach((b) => {
+      b.classList.toggle("on", b.dataset.value === sel.value);
+    });
+  };
+  const close = () => {
+    menu.hidden = true;
+    btn.setAttribute("aria-expanded", "false");
+  };
+  Array.from(sel.options).forEach((o) => {
+    const li = document.createElement("li");
+    const item = document.createElement("button");
+    item.type = "button";
+    item.textContent = o.textContent;
+    item.dataset.value = o.value;
+    item.setAttribute("role", "option");
+    item.addEventListener("click", () => {
+      sel.value = o.value;
+      sel.dispatchEvent(new Event("change"));
+      sync();
+      close();
+      btn.focus();
+    });
+    li.appendChild(item);
+    menu.appendChild(li);
+  });
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const open = menu.hidden;
+    document.querySelectorAll(".dd-menu").forEach((m) => (m.hidden = true));
+    menu.hidden = !open;
+    btn.setAttribute("aria-expanded", String(open));
+  });
+  wrap.append(btn, menu);
+  sync();
+}
+
+document.addEventListener("click", () => {
+  document.querySelectorAll(".dd-menu").forEach((m) => (m.hidden = true));
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  document.querySelectorAll(".dd-menu").forEach((m) => (m.hidden = true));
+});
+enhanceSelect(document.getElementById("genre"));
+enhanceSelect(document.getElementById("temp"));
+
 document.getElementById("genre").addEventListener("change", (e) => {
   genre = e.target.value;
 });
 document.getElementById("temp").addEventListener("change", (e) => {
   temp = e.target.value;
 });
+
+// copy icon, and the icons it shows after copying
+const COPY_ICON =
+  '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="9" height="9"/><path d="M11 5V2H2v9h3"/></svg>';
+const DONE_ICON =
+  '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8.5 L6.5 12 L13 4.5"/></svg>';
+const FAIL_ICON =
+  '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 4 L12 12 M12 4 L4 12"/></svg>';
+const copyBtn = document.getElementById("copy");
+const COPY_LABEL = `${COPY_ICON}<span>copy poem</span>`;
+copyBtn.innerHTML = COPY_LABEL;
 
 document.getElementById("copy").addEventListener("click", async (e) => {
   const btn = e.currentTarget;
@@ -921,12 +1027,12 @@ document.getElementById("copy").addEventListener("click", async (e) => {
     text.push(poem.slice(i, i + 4).join("\n"));
   try {
     await navigator.clipboard.writeText(text.join("\n\n"));
-    btn.textContent = "copied";
+    btn.innerHTML = `${DONE_ICON}<span>copied</span>`;
   } catch (err) {
-    btn.textContent = "copy failed";
+    btn.innerHTML = `${FAIL_ICON}<span>copy failed</span>`;
   }
   setTimeout(() => {
-    btn.textContent = "copy poem";
+    btn.innerHTML = COPY_LABEL;
   }, 1600);
 });
 
@@ -937,11 +1043,29 @@ document.addEventListener("keydown", (e) => {
   showLastArrow();
 });
 
-document.getElementById("max").addEventListener("click", (e) => {
+// the info button shows the local game note
+document.getElementById("info").addEventListener("click", (e) => {
+  const btn = e.currentTarget;
+  const text = document.getElementById("infotext");
+  text.hidden = !text.hidden;
+  btn.setAttribute("aria-expanded", String(!text.hidden));
+});
+
+// corner arrows in, or out, on the board
+const MAX_ICON =
+  '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>';
+const MIN_ICON =
+  '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 2v4H2M10 2v4h4M10 14v-4h4M6 14v-4H2"/></svg>';
+const maxBtn = document.getElementById("max");
+maxBtn.innerHTML = MAX_ICON;
+maxBtn.addEventListener("click", (e) => {
   const btn = e.currentTarget;
   const on = document.querySelector(".wrap").classList.toggle("max");
-  btn.textContent = on ? "shrink board" : "maximize board";
+  btn.innerHTML = on ? MIN_ICON : MAX_ICON;
+  btn.title = on ? "shrink board" : "maximize board";
+  btn.setAttribute("aria-label", btn.title);
   btn.setAttribute("aria-pressed", String(on));
+  renderSubtitle();
 });
 
 resetState();

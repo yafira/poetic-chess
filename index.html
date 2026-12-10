@@ -40,38 +40,44 @@
             <span id="side" class="side" hidden></span
             ><span id="statustext"></span>
           </p>
-          <div id="board"></div>
-          <p id="lastmove" class="lastmove" aria-live="polite"></p>
-          <div id="moves" class="moves" aria-label="moves"></div>
-          <div class="controls">
-            <button class="btn" id="new" type="button">new game</button>
-            <button class="btn" id="resign" type="button">resign</button>
-            <button class="btn" id="copy" type="button">copy poem</button>
-            <button class="btn" id="max" type="button" aria-pressed="false">
-              maximize board
-            </button>
+          <div class="board-wrap">
+            <div id="board"></div>
+            <button class="max-btn" id="max" type="button" aria-pressed="false" aria-label="maximize board" title="maximize board"></button>
           </div>
           <div class="controls">
-            <select class="code" id="genre" aria-label="genre">
-              <option value="auto" selected>auto</option>
-              <option value="quiet">quiet</option>
-              <option value="romantic">romantic</option>
-              <option value="tragic">tragic</option>
-              <option value="horror">horror</option>
-              <option value="heroic">heroic</option>
-            </select>
-            <select class="code" id="temp" aria-label="line temperature">
-              <option value="warm">warm</option>
-              <option value="neutral" selected>neutral</option>
-              <option value="cool">cool</option>
-            </select>
+            <button class="btn primary" id="new" type="button">new game</button>
+            <button class="btn danger" id="resign" type="button">resign</button>
+            <div class="field">
+              <span>genre</span>
+              <select class="code" id="genre">
+                <option value="auto" selected>auto</option>
+                <option value="quiet">quiet</option>
+                <option value="romantic">romantic</option>
+                <option value="tragic">tragic</option>
+                <option value="horror">horror</option>
+                <option value="heroic">heroic</option>
+              </select>
+            </div>
+            <div class="field">
+              <span>tone</span>
+              <select class="code" id="temp">
+                <option value="warm">warm</option>
+                <option value="neutral" selected>neutral</option>
+                <option value="cool">cool</option>
+              </select>
+            </div>
           </div>
           <div class="net">
-            <p id="netinfo" aria-live="polite">
+            <div class="section-head">
+              <h3 class="section-label">play with a friend</h3>
+              <button class="info-btn" id="info" type="button" aria-expanded="false" aria-controls="infotext" aria-label="about playing with a friend">i</button>
+            </div>
+            <p id="infotext" class="info-text" hidden>
               local game. play on this screen, or start a room for a friend.
             </p>
+            <p id="netinfo" aria-live="polite"></p>
             <div class="controls">
-              <button class="btn" id="host" type="button">start a room</button>
+              <button class="btn primary" id="host" type="button">start a room</button>
               <input
                 class="code"
                 id="code"
@@ -86,10 +92,19 @@
           </div>
         </section>
         <aside class="panel" aria-label="poem">
-          <h2 id="ptitle">the poem, so far</h2>
-          <div class="poem" id="poem"></div>
+          <div class="panel-head">
+        <h2 id="ptitle">the poem, so far</h2>
+        <button class="btn copy" id="copy" type="button" title="copy poem"></button>
+      </div>
+          <section class="moves-block" aria-label="moves">
+        <h3 class="section-label">moves</h3>
+        <p id="lastmove" class="lastmove" aria-live="polite"></p>
+        <div id="moves" class="moves"></div>
+      </section>
+      <div class="poem" id="poem"></div>
         </aside>
       </main>
+    <p id="subtitle" class="subtitle" aria-live="polite" hidden></p>
     </div>
 
     <script src="script.js"></script>

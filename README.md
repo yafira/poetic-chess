@@ -1,48 +1,56 @@
 # poetic chess
 
-a chess board where every move writes a line of poetry. when the game ends, the lines are a poem you can copy.
+a chess board where every move writes a line of poetry. when the game ends, the lines form a poem you can read and copy.
 
-no clock. take your time.
+there's no clock, so take your time.
 
-## run it
+## running it
 
-open `index.html` in a browser. no build step.
+open `index.html` in a browser. there's no build step. the first time you load the page, you need an internet connection so it can fetch chess.js, peerjs and the fonts.
 
-the board uses chess.js from cdnjs, so you need an internet connection the first time.
+## how the poem is written
 
-## how the poem works
+each move is judged as calm, good or bad. a capture or a check is good. a move that leaves the moved piece open to a capture is bad. the line for a move follows its judgment and names the piece that moved.
 
-every move is judged as calm, good or bad. a capture or a check is good. a piece the other side can take on its new square is bad. the line for that move follows the judgment, and the piece it's about.
+captures, castling, promotion, check and the end of the game also add their own lines.
 
-captures, castling, promotion, check and the end of the game add their own lines.
+every three good or bad moves, the story moves to a new stage, and that stage adds a line that changes the mood.
 
-the story builds. every three good or bad moves is a new stage, and each stage adds a line that raises the mood.
+### genre
 
-the genre sets the tone of the lines:
+the genre sets the mood of the lines.
 
-- **auto** (the default) picks a genre from how the game is going. down a rook or more is horror. getting your queen back is romantic. losing a clear lead is tragic. never falling behind and pulling well ahead is heroic. otherwise it's quiet.
-- **quiet**, **romantic**, **tragic**, **horror** and **heroic** let you choose the genre yourself.
+- **auto** is the default. it picks a genre from how the game is going. a rook or more down is horror. getting your queen back is romantic. losing a clear lead is tragic. never falling behind and then pulling ahead is heroic. anything else is quiet.
+- **quiet**, **romantic**, **tragic**, **horror** and **heroic** let you pick one yourself.
 
-the temperature sets the words the lines reach for: **warm**, **neutral** or **cool**.
+### tone
 
-each player's genre and temperature shape the lines they write.
+the tone sets how warm or cool the words are: warm, neutral or cool. each player's genre and tone shape the lines they write.
 
-the lines are random, so no two games write the same poem.
+the lines are random, so two games never write the same poem.
+
+## during a game
+
+while you play, the poem panel shows only the good and bad moves. good moves are mint and bad moves are rose, so you can see how the game is going without reading every line.
+
+to see where the last move went, press **l**. an arrow flashes from the square the piece left to the square it landed on. the line under the board also names the last move.
+
+the board is labeled with ranks and files, so you can read any square by its name.
+
+## when the game ends
+
+the panel shows the good and bad moves, and a button for the whole poem. press **show the whole poem** to read all of it. press it again to hide it.
+
+**copy poem** copies the poem with a header: the title, the date, the number of moves, and the result.
 
 ## the board
 
-**maximize board** makes the board as large as the window allows and moves the poem under it. click **shrink board** to go back.
+**maximize board** makes the board as large as the window allows and moves the poem under it. press **shrink board** to go back.
 
-the moves are listed under the board, with the latest one highlighted. the poem doesn't show squares, so the move list is where to look for where a piece went.
+when a piece lands, its eyes glow mint for a moment. if your system has reduced motion turned on, they don't.
 
-when a piece lands, its eyes flash mint for a moment. if your system has reduced motion turned on, they don't.
+## playing with a friend
 
-## copy poem
+one player clicks **start a room**. the room code appears in the message under the buttons, and clicking the code copies it. the other player types the code into the box and clicks **join**.
 
-**copy poem** copies the poem with a header: the title, the date, the number of moves, and the result if the game is over.
-
-## play with a friend
-
-one player clicks **start a room** and shares the code. the other types the code and clicks **join**. both screens stay in sync, and each player moves their own color.
-
-the connection uses peerjs, which connects the two browsers directly. both players need to keep the page open. if one of you leaves, the game goes back to a local game.
+both screens stay in sync, and each player moves their own color. the black player sees the board from their side. the connection uses peerjs, which links the two browsers directly, so both players need to keep the page open. if one of you leaves, the game goes back to a local game.
