@@ -9,8 +9,8 @@
   --text: #eee4f7;
   --muted: #a895bd;
   --accent: #9fdcc4;
-  --good: #7fe3cf;
-  --bad: #f2a0bf;
+  --good: #c4f6e6;
+  --bad: #e9a6d8;
   --panel: #241a33;
   --light: #e4d6f4;
   --dark: #9476b6;
@@ -111,13 +111,18 @@ main {
 .board-wrap {
   position: relative;
 }
+.status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.status-row p {
+  margin: 0;
+}
 .max-btn {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  z-index: 4;
-  opacity: 0;
-  transition: opacity 0.2s ease;
+  flex: 0 0 auto;
+  opacity: 0.85;
   width: 30px;
   height: 30px;
   display: inline-flex;
@@ -130,19 +135,12 @@ main {
   border-radius: 0;
   cursor: pointer;
 }
-.board-wrap:hover .max-btn,
-.max-btn:hover,
 .max-btn:focus-visible {
   opacity: 1;
 }
 .max-btn:hover {
   color: var(--accent);
   border-color: var(--accent);
-}
-@media (hover: none) {
-  .max-btn {
-    opacity: 0.85;
-  }
 }
 #board {
   position: relative;
@@ -410,6 +408,14 @@ select.code:focus-visible {
   border-color: var(--bad);
   filter: brightness(1.15);
 }
+.poem-toggle {
+  display: block;
+  width: 100%;
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  text-align: center;
+  font-size: 15px;
+}
 .btn.primary {
   background: var(--light);
   border-color: var(--light);
@@ -572,6 +578,21 @@ select.code:focus-visible {
   padding: 0 0 14px;
   border-top: 0;
   border-bottom: 1px solid rgba(238, 228, 247, 0.12);
+}
+.hint {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--muted);
+  opacity: 0.8;
+}
+kbd {
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 0 5px;
+  border: 1px solid var(--muted);
+  color: var(--text);
+  background: var(--panel);
 }
 .lastmove {
   margin: 0;

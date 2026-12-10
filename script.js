@@ -603,7 +603,7 @@ function renderPoem() {
   // once the game is finished: the whole poem, behind a button at the top
   if (isOver()) {
     const toggle = document.createElement("button");
-    toggle.className = "btn poem-toggle";
+    toggle.className = "btn primary poem-toggle";
     toggle.type = "button";
     toggle.setAttribute("aria-expanded", String(showFull));
     toggle.textContent = showFull ? "hide the whole poem" : "show the whole poem";
@@ -693,13 +693,20 @@ function renderMoves() {
     mv.textContent = san;
     list.appendChild(mv);
   });
-  // the last move in plain words: who moved what, and where to where
+  // the last move in plain words, with the l shortcut on its own faded line
   if (lastMove) {
     const side = lastMove.color === "w" ? "white" : "black";
-    last.textContent = `last move: ${side} ${NAMES[lastMove.piece]}, ${lastMove.from} to ${lastMove.to} (press l to see it)`;
+    last.textContent = `last move: ${side} ${NAMES[lastMove.piece]}, ${lastMove.from} to ${lastMove.to}`;
   } else {
     last.textContent = `last move: ${history[history.length - 1]}`;
   }
+  const hint = document.createElement("span");
+  hint.className = "hint";
+  hint.append("press ");
+  const key = document.createElement("kbd");
+  key.textContent = "l";
+  hint.append(key, " to see it on the board");
+  last.append(hint);
   // scroll only the move list, so the page itself doesn't jump
   const latest = list.querySelector(".last");
   if (latest.offsetTop < list.scrollTop) {

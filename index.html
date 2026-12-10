@@ -26,7 +26,7 @@
     />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=2" />
   </head>
   <body>
     <div class="wrap">
@@ -36,13 +36,14 @@
       </header>
       <main>
         <section class="board-col">
-          <p id="status" aria-live="polite">
-            <span id="side" class="side" hidden></span
-            ><span id="statustext"></span>
-          </p>
+          <div class="status-row">
+            <p id="status" aria-live="polite">
+              <span id="side" class="side" hidden></span
+              ><span id="statustext"></span>
+            </p>
+          </div>
           <div class="board-wrap">
             <div id="board"></div>
-            <button class="max-btn" id="max" type="button" aria-pressed="false" aria-label="maximize board" title="maximize board"></button>
           </div>
           <div class="controls">
             <button class="btn primary" id="new" type="button">new game</button>
@@ -66,6 +67,7 @@
                 <option value="cool">cool</option>
               </select>
             </div>
+            <button class="max-btn" id="max" type="button" aria-pressed="false" aria-label="maximize board" title="maximize board"></button>
           </div>
           <div class="net">
             <div class="section-head">
@@ -107,6 +109,6 @@
     <p id="subtitle" class="subtitle" aria-live="polite" hidden></p>
     </div>
 
-    <script src="script.js"></script>
+    <script src="script.js?v=2"></script>
   </body>
 </html>
