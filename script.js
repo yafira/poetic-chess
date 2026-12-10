@@ -36,42 +36,28 @@ const FILES = "abcdefgh";
 
 // word banks for the lines
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
-const ADJ = [
-  "soft",
-  "slow",
-  "pale",
-  "tender",
-  "quiet",
-  "mossy",
-  "silver",
-  "patient",
-  "dusty",
-  "warm",
-  "hushed",
-  "gentle",
-  "blue",
-  "paper",
-  "glass",
-  "faint",
-];
-const NOUN = [
-  "light",
-  "thread",
-  "moss",
-  "moon",
-  "wire",
-  "rain",
-  "breath",
-  "lantern",
-  "ember",
-  "tide",
-  "clover",
-  "fog",
-  "ink",
-  "snow",
-  "bell",
-  "ash",
-];
+
+// temperature: which words the lines reach for
+const TONE = {
+  warm: {
+    adj: ["warm", "golden", "sleepy", "close", "honeyed", "candlelit"],
+    noun: ["ember", "honey", "lantern", "velvet", "candle", "bread", "blanket", "kettle"],
+  },
+  neutral: {
+    adj: [
+      "soft", "slow", "pale", "tender", "quiet", "mossy", "silver", "patient",
+      "dusty", "warm", "hushed", "gentle", "blue", "paper", "glass", "faint",
+    ],
+    noun: [
+      "light", "thread", "moss", "moon", "wire", "rain", "breath", "lantern",
+      "ember", "tide", "clover", "fog", "ink", "snow", "bell", "ash",
+    ],
+  },
+  cool: {
+    adj: ["pale", "distant", "silver", "still", "glassy", "hollow", "frozen"],
+    noun: ["frost", "wire", "moon", "glass", "fog", "tide", "ash", "snow", "steel"],
+  },
+};
 const VERB = [
   "leans in",
   "keeps still",
@@ -87,63 +73,168 @@ const VERB = [
   "lets go slowly",
 ];
 
-// lines describe the piece, not the square. the move list shows where it went.
-const LINE = {
-  p: () =>
-    pick([
-      `the ${pick(ADJ)} pawn takes one careful step forward`,
-      `a pawn leans ahead, ${pick(ADJ)}, and ${pick(VERB)}`,
-      "one small step, like the first word of a sentence",
-    ]),
-  n: () =>
-    pick([
-      `the horse jumps over the others, landing soft as ${pick(NOUN)}`,
-      `a horse made of ${pick(NOUN)} leaps across the ${pick(NOUN)}`,
-      "the horse bends its knees and springs over the line",
-    ]),
-  b: () =>
-    pick([
-      `the bishop slides along a ${pick(ADJ)} diagonal`,
-      `the bishop walks a path of ${pick(NOUN)}, patient and sure`,
-    ]),
-  r: () =>
-    pick([
-      `the rook runs straight, a line of ${pick(NOUN)} drawn across the board`,
-      `the rook keeps to its ${pick(ADJ)} road, row and file`,
-    ]),
-  q: () =>
-    pick([
-      `the queen moves, ${pick(ADJ)} and certain, across the board`,
-      `the queen glides like ${pick(NOUN)} over water`,
-    ]),
-  k: () =>
-    pick([
-      `the king ${pick(VERB)}, one careful step`,
-      `the king steps aside and ${pick(VERB)}`,
-    ]),
+// genres: each move is judged calm, good (a capture or check) or bad (a piece left hanging).
+// tokens: {piece} {cap} {adj} {noun} {verb} {stage}
+// stage is the mood word for how far the story has built. arc lines mark each new stage.
+const GENRES = {
+  quiet: {
+    calm: [
+      "the {piece} takes one careful step",
+      "a {piece} leans ahead, {adj}, and {verb}",
+      "the {piece} keeps to its {adj} road",
+      "one small move, like a {noun} settling",
+    ],
+    good: [
+      "the {piece} moves, {adj} and certain",
+      "the {noun} rises to meet the {piece}",
+    ],
+    bad: [
+      "the {piece} is left out in the open, and the {noun} goes still",
+      "the {piece} steps somewhere it should not, {adj}",
+    ],
+    stage: ["", "", ""],
+    arc: ["the air tightens", "the room holds its breath"],
+  },
+  romantic: {
+    calm: [
+      "the {piece} draws near, {adj} and patient",
+      "the {noun} passes between them, {stage}",
+      "the {piece} waits, and {verb}",
+    ],
+    good: [
+      "the {piece} reaches across, and the {noun} answers",
+      "something {adj} is claimed, and both hearts hurry",
+    ],
+    bad: [
+      "the {piece} steps into the open, {stage}",
+      "the {piece} leaves itself bare, and the {noun} holds its breath",
+    ],
+    stage: ["tenderly", "with longing", "without a word left unsaid"],
+    arc: [
+      "something begins to glow between them",
+      "neither can look away now",
+    ],
+  },
+  tragic: {
+    calm: [
+      "the {piece} keeps still, {adj}, as the {noun} gathers",
+      "the {piece} goes on, not knowing what it carries",
+    ],
+    good: [
+      "the {piece} takes what it can, and a {noun} is paid for it",
+      "the {noun} falls, and something {adj} goes with it",
+    ],
+    bad: [
+      "the {piece} is left hanging, and the {noun} begins to fall",
+      "the {piece} walks into the dark, {stage}",
+    ],
+    stage: ["alone", "with nothing left to hold", "past any turning back"],
+    arc: [
+      "the first crack shows in the glass",
+      "there is no way back now",
+    ],
+  },
+  horror: {
+    calm: [
+      "the {piece} creeps closer, {adj}, and the {noun} goes still",
+      "something under the {noun} is watching the {piece}",
+    ],
+    good: [
+      "the {piece} strikes, and somewhere below the {noun} screams",
+      "the {noun} whispers as the {piece} takes its due",
+    ],
+    bad: [
+      "the {piece} walks alone into the dark, {stage}",
+      "the {piece} is left exposed, and the {noun} starts to count it",
+    ],
+    stage: [
+      "the walls are breathing now",
+      "the {noun} is not alone in the room",
+      "there is no one left to pray to",
+    ],
+    arc: [
+      "the lights flicker, and do not come back",
+      "the board is a grave, and the {noun} is singing over it",
+    ],
+  },
+  heroic: {
+    calm: [
+      "the {piece} rides out, {adj} and unafraid",
+      "the {piece} takes its place at the front, and {verb}",
+    ],
+    good: [
+      "the {piece} strikes true, and the whole board stands to watch",
+      "the {piece} charges, and the {noun} rings out like a bell",
+    ],
+    bad: [
+      "the {piece} stumbles, and the {noun} carries it on",
+      "the {piece} falls for a moment, then rises again",
+    ],
+    stage: ["bravely", "with the whole board watching", "to the last square"],
+    arc: [
+      "the banners come out, one by one",
+      "the ending is already in sight",
+    ],
+  },
 };
+
 const CASTLE = () => "two pieces keep each other warm";
 const PROMO = () => "a pawn crosses over and is crowned, quietly";
+const adj = () => pick(TONE[temp].adj);
+const noun = () => pick(TONE[temp].noun);
+const fill = (t, ctx) =>
+  t.replace(/\{(\w+)\}/g, (_, k) => {
+    if (k === "adj") return adj();
+    if (k === "noun") return noun();
+    if (k === "verb") return pick(VERB);
+    return ctx[k] ?? "";
+  });
 const CAPTURE = (m) =>
   pick([
-    `the ${NAMES[m.captured]}, ${pick(ADJ)}, is carried away`,
-    `a ${pick(NOUN)} goes quiet`,
+    `the ${NAMES[m.captured]}, ${adj()}, is carried away`,
+    `the ${noun()} goes quiet`,
     "the board is a little lighter now",
     `the ${NAMES[m.captured]} lets go of its square`,
   ]);
 const CHECK = () =>
   pick([
-    `the king feels the cold of ${pick(NOUN)}`,
-    `a ${pick(NOUN)} runs along the king's edge`,
+    `the king feels the cold of ${noun()}`,
+    `the ${noun()} runs along the king's edge`,
     "the king is watched, and knows it",
   ]);
-const MATE = () => `and the ${pick(NOUN)} comes to rest, at last`;
+const MATE = () => `and the ${noun()} comes to rest, at last`;
 const DRAW = () => "the board rests, and nothing is lost";
 const side = (c) => (c === "w" ? "white" : "black");
 const LOSE = (s) => `${s} sets down the crown, and ${pick(VERB)}`;
 const WIN = (s) => `${s} carries the game home, softly`;
 const resignText = (l, w) =>
   `${l} resigned. ${w} wins, and the poem is finished.`;
+
+// material and queen status for one side, using standard piece values
+const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+function scan(color) {
+  let score = 0;
+  let queen = false;
+  game.board().forEach((row) =>
+    row.forEach((sq) => {
+      if (!sq) return;
+      score += (sq.color === color ? 1 : -1) * VALUE[sq.type];
+      if (sq.color === color && sq.type === "q") queen = true;
+    }),
+  );
+  return { score, queen };
+}
+
+// the genre a move gets when set to auto. it depends on how the mover's game has gone.
+// down a rook or more: horror. got the queen back: romantic. lost a clear lead: tragic.
+// never behind and well ahead now: heroic.
+function autoGenre(color, bal, queenBack) {
+  if (bal <= -5) return "horror";
+  if (queenBack) return "romantic";
+  if (peak[color] >= 3 && bal < 1) return "tragic";
+  if (minBal[color] >= 0 && bal >= 3) return "heroic";
+  return "quiet";
+}
 
 // game state
 let game = new Chess();
@@ -155,6 +246,13 @@ let fresh = 0;
 let over = false;
 let resultText = "";
 let history = [];
+let temp = "neutral";
+let genre = "auto";
+let drama = 0;
+let arcStage = 0;
+let peak = { w: 0, b: 0 };
+let minBal = { w: 99, b: 99 };
+let queenGone = { w: false, b: false };
 
 // network state. myColor is set only when a room is in use.
 const ROOM = "poetic-chess-";
@@ -215,7 +313,19 @@ function attach(c, isHost) {
         : "connected. you are black.",
     );
     if (isHost)
-      send({ type: "sync", fen: game.fen(), poem, over, resultText, history });
+      send({
+        type: "sync",
+        fen: game.fen(),
+        poem,
+        over,
+        resultText,
+        history,
+        drama,
+        arcStage,
+        peak,
+        minBal,
+        queenGone,
+      });
   });
   c.on("data", handle);
   c.on("close", () => {
@@ -243,6 +353,11 @@ function handle(msg) {
     over = msg.over;
     resultText = msg.resultText;
     history = msg.history || [];
+    drama = msg.drama || 0;
+    arcStage = msg.arcStage || 0;
+    peak = msg.peak || { w: 0, b: 0 };
+    minBal = msg.minBal || { w: 99, b: 99 };
+    queenGone = msg.queenGone || { w: false, b: false };
     lastMove = null;
     selected = null;
     targets = [];
@@ -390,6 +505,15 @@ function onSquare(name) {
   renderStatus();
 }
 
+// is the move good, bad or calm? a capture or check is good.
+// a piece the other side can take on its new square, with no capture of ours, is bad.
+// this does not count defenders, so a protected piece can still read as bad.
+function judge(m) {
+  if (m.captured || game.in_check()) return "good";
+  const hanging = game.moves({ verbose: true }).some((x) => x.to === m.to && x.captured);
+  return hanging ? "bad" : "calm";
+}
+
 // move on the board only. returns the move, or null if it was not legal.
 function applyMove(from, to) {
   const piece = game.get(from);
@@ -400,6 +524,21 @@ function applyMove(from, to) {
   targets = [];
   lastMove = m;
   history.push(m.san);
+  // drama builds with each good or bad move. every three of them is a new stage.
+  const j = judge(m);
+  if (j !== "calm") drama++;
+  const stage = Math.min(2, Math.floor(drama / 3));
+  const arc = stage > arcStage ? stage : 0;
+  arcStage = Math.max(arcStage, stage);
+  // queen tracking: taking a queen marks its side, and that side's queen back on the board is romantic
+  if (m.captured === "q") queenGone[m.color === "w" ? "b" : "w"] = true;
+  const { score: bal, queen } = scan(m.color);
+  peak[m.color] = Math.max(peak[m.color], bal);
+  minBal[m.color] = Math.min(minBal[m.color], bal);
+  const queenBack = queen && queenGone[m.color];
+  if (queenBack) queenGone[m.color] = false;
+  const chosen = genre === "auto" ? autoGenre(m.color, bal, queenBack) : genre;
+  m.feel = { judge: j, stage, arc, genre: chosen };
   if (game.in_checkmate()) {
     over = true;
     resultText = `checkmate. ${side(m.color)} wins, and the poem is finished.`;
@@ -409,10 +548,18 @@ function applyMove(from, to) {
 
 // lines are made by the player who moves, then sent along, so both poems match.
 function buildLines(m) {
-  const out = [LINE[m.piece](m)];
+  const { judge: j, stage, arc } = m.feel;
+  const G = GENRES[m.feel.genre];
+  const ctx = {
+    piece: NAMES[m.piece],
+    cap: m.captured ? NAMES[m.captured] : "",
+    stage: G.stage[stage],
+  };
+  const out = [fill(pick(G[j]), ctx)];
   if (m.flags.includes("k") || m.flags.includes("q")) out.push(CASTLE());
   if (m.flags.includes("p")) out.push(PROMO());
   if (m.captured) out.push(CAPTURE(m));
+  if (arc) out.push(fill(G.arc[arc - 1], ctx));
   if (game.in_checkmate()) {
     out.push(MATE());
     out.push(LOSE(side(game.turn())));
@@ -461,6 +608,11 @@ function resetState() {
   over = false;
   resultText = "";
   history = [];
+  drama = 0;
+  arcStage = 0;
+  peak = { w: 0, b: 0 };
+  minBal = { w: 99, b: 99 };
+  queenGone = { w: false, b: false };
 }
 
 function newGame() {
@@ -477,6 +629,13 @@ document
   .addEventListener("click", () =>
     joinRoom(document.getElementById("code").value),
   );
+
+document.getElementById("genre").addEventListener("change", (e) => {
+  genre = e.target.value;
+});
+document.getElementById("temp").addEventListener("change", (e) => {
+  temp = e.target.value;
+});
 
 document.getElementById("copy").addEventListener("click", async (e) => {
   const btn = e.currentTarget;

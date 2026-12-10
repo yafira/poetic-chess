@@ -27,6 +27,21 @@
         <button class="btn" id="copy" type="button">copy poem</button>
         <button class="btn" id="max" type="button" aria-pressed="false">maximize board</button>
       </div>
+      <div class="controls">
+        <select class="code" id="genre" aria-label="genre">
+          <option value="auto" selected>auto</option>
+          <option value="quiet">quiet</option>
+          <option value="romantic">romantic</option>
+          <option value="tragic">tragic</option>
+          <option value="horror">horror</option>
+          <option value="heroic">heroic</option>
+        </select>
+        <select class="code" id="temp" aria-label="line temperature">
+          <option value="warm">warm</option>
+          <option value="neutral" selected>neutral</option>
+          <option value="cool">cool</option>
+        </select>
+      </div>
       <div class="net">
         <p id="netinfo" aria-live="polite">local game. play on this screen, or start a room for a friend.</p>
         <div class="controls">
