@@ -451,6 +451,7 @@ function handle(msg) {
     if (!m) return;
     addLines(msg.lines);
     beats.push({ j: m.feel.judge, text: msg.lines[0] });
+    startWriting();
   } else if (msg.type === "resign") {
     over = true;
     resultText = resignText(msg.loser, msg.winner);
@@ -542,6 +543,23 @@ function renderStatus() {
   document.getElementById("resign").disabled = done;
 }
 
+// the whole poem is hidden at game end until the player asks for it
+let showFull = false;
+
+// a new line shows a "writing" note for a moment before it appears
+let writing = false;
+let writeTimer = null;
+let animatedCount = 0;
+
+function startWriting() {
+  writing = true;
+  clearTimeout(writeTimer);
+  writeTimer = setTimeout(() => {
+    writing = false;
+    renderPoem();
+  }, 1200);
+}
+
 function renderPoem() {
   const el = document.getElementById("poem");
   el.innerHTML = "";
@@ -549,32 +567,49 @@ function renderPoem() {
     el.innerHTML = '<p class="empty">no lines yet. make a move.</p>';
     return;
   }
-  if (!isOver()) {
-    // while the game is going: only the good and bad moves, labeled
-    const marked = beats.filter((b) => b.j !== "calm");
-    marked.forEach((b, i) => {
-      const row = document.createElement("span");
-      row.className = "beat" + (i === marked.length - 1 ? " new" : "");
-      const tag = document.createElement("span");
-      tag.className = `tag ${b.j}`;
-      tag.textContent = b.j;
-      row.appendChild(tag);
-      row.appendChild(document.createTextNode(b.text));
-      el.appendChild(row);
+  // once the game is finished: the whole poem, behind a button at the top
+  if (isOver()) {
+    const toggle = document.createElement("button");
+    toggle.className = "btn poem-toggle";
+    toggle.type = "button";
+    toggle.setAttribute("aria-expanded", String(showFull));
+    toggle.textContent = showFull ? "hide the whole poem" : "show the whole poem";
+    toggle.addEventListener("click", () => {
+      showFull = !showFull;
+      renderPoem();
     });
+    el.appendChild(toggle);
+  }
+  if (isOver() && showFull) {
+    for (let i = 0; i < poem.length; i += 4) {
+      const stanza = document.createElement("div");
+      stanza.className = "stanza";
+      poem.slice(i, i + 4).forEach((text, j) => {
+        const span = document.createElement("span");
+        span.className = "line" + (i + j >= fresh ? " new" : "");
+        span.textContent = text;
+        stanza.appendChild(span);
+      });
+      el.appendChild(stanza);
+    }
     return;
   }
-  // once the game is finished: the whole poem
-  for (let i = 0; i < poem.length; i += 4) {
-    const stanza = document.createElement("div");
-    stanza.className = "stanza";
-    poem.slice(i, i + 4).forEach((text, j) => {
-      const span = document.createElement("span");
-      span.className = "line" + (i + j >= fresh ? " new" : "");
-      span.textContent = text;
-      stanza.appendChild(span);
-    });
-    el.appendChild(stanza);
+  // the good and bad moves, tinted mint or rose, during play and after
+  const shown = writing ? beats.slice(0, -1) : beats;
+  const marked = shown.filter((b) => b.j !== "calm");
+  const isNew = shown.length > animatedCount;
+  animatedCount = shown.length;
+  marked.forEach((b, i) => {
+    const row = document.createElement("span");
+    row.className = `beat ${b.j}` + (isNew && i === marked.length - 1 ? " new" : "");
+    row.appendChild(document.createTextNode(b.text));
+    el.appendChild(row);
+  });
+  if (writing) {
+    const note = document.createElement("span");
+    note.className = "beat pending";
+    note.textContent = "writing…";
+    el.appendChild(note);
   }
 }
 
@@ -743,6 +778,7 @@ function play(from, to) {
   addLines(lines);
   beats.push({ j: m.feel.judge, text: lines[0] });
   send({ type: "move", from, to, lines });
+  startWriting();
   renderAll();
 }
 
@@ -769,6 +805,7 @@ function resetState() {
   poem = [];
   fresh = 0;
   over = false;
+  showFull = false;
   resultText = "";
   history = [];
   drama = 0;

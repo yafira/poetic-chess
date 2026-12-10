@@ -301,21 +301,24 @@ main {
 .beat.new {
   animation: rise 0.8s ease both;
 }
-.tag {
-  display: inline-block;
-  margin-right: 8px;
-  padding: 0 7px;
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  vertical-align: 1px;
+.beat.pending {
+  color: var(--muted);
+  animation: writing 1.6s ease-in-out infinite;
 }
-.tag.good {
+@keyframes writing {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+.beat.good {
   color: var(--accent);
 }
-.tag.bad {
-  color: var(--capture);
+.beat.bad {
+  color: #e58fb8;
 }
 .panel h2 {
   margin: 0 0 14px;
