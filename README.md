@@ -27,11 +27,13 @@ the genre sets the mood of the lines.
 
 the tone sets how warm or cool the words are: warm, neutral or cool. each player's genre and tone shape the lines they write.
 
+most of the lines come from a fixed set for each genre. about six in ten calm and climax lines are new each time: a small markov chain, trained on that genre's own lines, writes them. every line still names the piece that moved, and no line repeats within a game.
+
 the lines are random, so two games never write the same poem.
 
 ## during a game
 
-while you play, the poem panel shows only the good and bad moves. good moves are mint and bad moves are rose, so you can see how the game is going without reading every line.
+while you play, the poem panel shows only the good and bad moves. good moves are a light turquoise and bad moves are a cool pink, so you can see how the game is going without reading every line.
 
 to see where the last move went, press **l**. an arrow flashes from the square the piece left to the square it landed on. the line under the board also names the last move.
 
@@ -41,11 +43,13 @@ the board is labeled with ranks and files, so you can read any square by its nam
 
 the panel shows the good and bad moves, and a button for the whole poem. press **show the whole poem** to read all of it. press it again to hide it.
 
+the moves are listed above the poem, with the last move in words and the **l** shortcut below it.
+
 **copy poem** copies the poem with a header: the title, the date, the number of moves, and the result.
 
 ## the board
 
-**maximize board** makes the board as large as the window allows and moves the poem under it. press **shrink board** to go back.
+the icon at the end of the controls row, next to the tone setting, makes the board larger and hides the poem panel. press it again to go back. while the board is maximized, the newest line of the poem appears for a few seconds at the bottom of the page, like a subtitle.
 
 when a piece lands, its eyes glow mint for a moment. if your system has reduced motion turned on, they don't.
 
