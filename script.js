@@ -182,27 +182,38 @@ const GENRES = {
       "{a} creeps closer, {adj}, and the {noun} goes still",
       "something under the {noun} is watching {a}",
       "{a} moves, and the board seems to lean toward it",
+      "{a} slides across, and the {noun} holds its breath",
+      "the {s} side hears {a} coming before it is seen",
     ],
     capture: [
       "{a} strikes, and somewhere below the {noun} screams",
       "{b} is taken, and the {noun} whispers its name",
       "{a} takes {b}, and the board is not quite the same",
+      "{a} drags {b} down into the {noun}, and the {noun} keeps it",
+      "{b} goes quiet, and {a} does not look back",
     ],
     loss: [
       "the {v} does not come back, and the {o} side hears it knocking",
       "the {o} side counts its losses, and the count is not finished",
+      "the {v} is gone, and something in the {noun} is pleased",
+      "a {v} is missing from the {o} side, and nobody says where it went",
     ],
     check: [
       "the {o} king hears footsteps behind it",
       "the {o} king is pinned, and {a} waits in the dark",
+      "the {o} king turns, and the {noun} turns with it",
     ],
     exposed: [
       "{a} walks alone into the dark, {stage}",
       "{a} is left exposed, and the {noun} starts to count it",
+      "{a} stands in the open, and the {noun} leans in to see",
+      "{a} is alone on the {noun}, and nothing answers it",
+      "the {s} side leaves {a} out in the cold, and the {noun} notices",
     ],
     climax: [
-      "the walls are breathing now",
-      "there is no one left to pray to",
+      "the board has stopped pretending to be a board",
+      "every square on the board has a face now",
+      "the {o} king is caught in the {noun}, and cannot find the way out",
     ],
     stage: [
       "the walls are breathing now",
@@ -296,11 +307,19 @@ const fill = (t, ctx) =>
     return ctx[k] ?? "";
   });
 
-// a line from a pool that hasn't been used yet in this game
+// a line from a pool, preferring a sentence shape this game has not used yet.
+// shapes are tracked by template, so the same sentence does not return with a new noun.
 const say = (pool, ctx) => {
+  const tpl = (story.tpl ||= []);
+  const fresh = pool.filter((t) => !tpl.includes(t));
+  const choices = fresh.length ? fresh : pool;
   for (let i = 0; i < 40; i++) {
-    const line = fill(pick(pool), ctx);
-    if (!story.used.includes(line)) return line;
+    const t = pick(choices);
+    const line = fill(t, ctx);
+    if (!story.used.includes(line)) {
+      tpl.push(t);
+      return line;
+    }
   }
   return `${fill(pick(pool), ctx)}, ${pick(VERB)}`;
 };
