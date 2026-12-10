@@ -10,6 +10,15 @@ there's no clock, so take your time.
 
 open `index.html` in a browser. there's no build step. the first time you load the page, you need an internet connection so it can fetch chess.js, peerjs and the fonts.
 
+## tech stack
+
+- **html, css and javascript.** no framework and no build step. the page is one board of 64 buttons plus a few controls, which plain javascript handles easily.
+- **[chess.js](https://github.com/jhlywa/chess.js) 0.10.3** handles the rules: legal moves, check, checkmate, and draws.
+- **[peerjs](https://peerjs.com) 1.5.4** links two browsers directly for play with a friend.
+- **the computer opponent** is a minimax search with alpha-beta pruning, written for this project.
+- **the poem** uses word lists for each genre and a small markov chain, also written for this project.
+- **fonts:** IBM Plex Mono from google fonts, and Departure Mono, included in `fonts/`.
+
 ## how the poem is written
 
 each move is judged as calm, good or bad. a capture or a check is good. a move that leaves the moved piece open to a capture is bad. the line for a move follows its judgment and names the piece that moved.
