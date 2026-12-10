@@ -87,38 +87,39 @@ const VERB = [
   "lets go slowly",
 ];
 
+// lines describe the piece, not the square. the move list shows where it went.
 const LINE = {
-  p: (m) =>
+  p: () =>
     pick([
-      `the ${pick(ADJ)} pawn steps to ${m.to}, and ${pick(VERB)}`,
-      `one small step to ${m.to}, like a sentence beginning`,
-      `a pawn moves on to ${m.to}; ${pick(NOUN)} follows`,
+      `the ${pick(ADJ)} pawn takes one careful step forward`,
+      `a pawn leans ahead, ${pick(ADJ)}, and ${pick(VERB)}`,
+      "one small step, like the first word of a sentence",
     ]),
-  n: (m) =>
+  n: () =>
     pick([
-      `a horse made of ${pick(NOUN)} hops over to ${m.to}`,
-      `the horse leaps and lands softly on ${m.to}`,
-      `${pick(ADJ)} hooves of ${pick(NOUN)} touch down on ${m.to}`,
+      `the horse jumps over the others, landing soft as ${pick(NOUN)}`,
+      `a horse made of ${pick(NOUN)} leaps across the ${pick(NOUN)}`,
+      "the horse bends its knees and springs over the line",
     ]),
-  b: (m) =>
+  b: () =>
     pick([
-      `the bishop slides along a ${pick(ADJ)} diagonal to ${m.to}`,
-      `the bishop walks a path of ${pick(NOUN)} to ${m.to}`,
+      `the bishop slides along a ${pick(ADJ)} diagonal`,
+      `the bishop walks a path of ${pick(NOUN)}, patient and sure`,
     ]),
-  r: (m) =>
+  r: () =>
     pick([
-      `the rook draws a line of ${pick(NOUN)} to ${m.to}`,
-      `the rook runs straight and ${pick(ADJ)} to ${m.to}`,
+      `the rook runs straight, a line of ${pick(NOUN)} drawn across the board`,
+      `the rook keeps to its ${pick(ADJ)} road, row and file`,
     ]),
-  q: (m) =>
+  q: () =>
     pick([
-      `the queen moves, ${pick(ADJ)} and certain, to ${m.to}`,
-      `the queen glides to ${m.to} like ${pick(NOUN)} over water`,
+      `the queen moves, ${pick(ADJ)} and certain, across the board`,
+      `the queen glides like ${pick(NOUN)} over water`,
     ]),
-  k: (m) =>
+  k: () =>
     pick([
-      `the king ${pick(VERB)}, one step toward ${m.to}`,
-      `the king steps to ${m.to} and ${pick(VERB)}`,
+      `the king ${pick(VERB)}, one careful step`,
+      `the king steps aside and ${pick(VERB)}`,
     ]),
 };
 const CASTLE = () => "two pieces keep each other warm";
@@ -153,7 +154,7 @@ let poem = [];
 let fresh = 0;
 let over = false;
 let resultText = "";
-let moveCount = 0;
+let history = [];
 
 // network state. myColor is set only when a room is in use.
 const ROOM = "poetic-chess-";
@@ -214,7 +215,7 @@ function attach(c, isHost) {
         : "connected. you are black.",
     );
     if (isHost)
-      send({ type: "sync", fen: game.fen(), poem, over, resultText, moveCount });
+      send({ type: "sync", fen: game.fen(), poem, over, resultText, history });
   });
   c.on("data", handle);
   c.on("close", () => {
@@ -241,7 +242,7 @@ function handle(msg) {
     poem = msg.poem;
     over = msg.over;
     resultText = msg.resultText;
-    moveCount = msg.moveCount || 0;
+    history = msg.history || [];
     lastMove = null;
     selected = null;
     targets = [];
@@ -328,10 +329,36 @@ function renderPoem() {
   }
 }
 
+function renderMoves() {
+  const list = document.getElementById("moves");
+  const last = document.getElementById("lastmove");
+  list.innerHTML = "";
+  if (!history.length) {
+    list.innerHTML = '<span class="empty">no moves yet</span>';
+    last.textContent = "";
+    return;
+  }
+  history.forEach((san, i) => {
+    if (i % 2 === 0) {
+      const num = document.createElement("span");
+      num.className = "num";
+      num.textContent = `${i / 2 + 1}.`;
+      list.appendChild(num);
+    }
+    const mv = document.createElement("span");
+    mv.className = "mv" + (i === history.length - 1 ? " last" : "");
+    mv.textContent = san;
+    list.appendChild(mv);
+  });
+  last.textContent = `last move: ${history[history.length - 1]}`;
+  list.querySelector(".last").scrollIntoView({ block: "nearest" });
+}
+
 function renderAll() {
   renderBoard();
   renderStatus();
   renderPoem();
+  renderMoves();
 }
 
 function isOver() {
@@ -375,7 +402,7 @@ function applyMove(from, to) {
   selected = null;
   targets = [];
   lastMove = m;
-  moveCount++;
+  history.push(m.san);
   if (game.in_checkmate()) {
     over = true;
     resultText = `checkmate. ${side(m.color)} wins, and the poem is finished.`;
@@ -436,7 +463,7 @@ function resetState() {
   fresh = 0;
   over = false;
   resultText = "";
-  moveCount = 0;
+  history = [];
 }
 
 function newGame() {
@@ -462,7 +489,8 @@ document.getElementById("copy").addEventListener("click", async (e) => {
     month: "long",
     day: "numeric",
   });
-  const moves = `${moveCount} ${moveCount === 1 ? "move" : "moves"}`;
+  const n = history.length;
+  const moves = `${n} ${n === 1 ? "move" : "moves"}`;
   const head = ["poetic chess", when, moves];
   if (resultText) head.push(resultText);
   const text = [head.join("\n")];
@@ -477,6 +505,13 @@ document.getElementById("copy").addEventListener("click", async (e) => {
   setTimeout(() => {
     btn.textContent = "copy poem";
   }, 1600);
+});
+
+document.getElementById("max").addEventListener("click", (e) => {
+  const btn = e.currentTarget;
+  const on = document.querySelector(".wrap").classList.toggle("max");
+  btn.textContent = on ? "restore board" : "maximize board";
+  btn.setAttribute("aria-pressed", String(on));
 });
 
 resetState();

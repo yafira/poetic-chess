@@ -19,10 +19,13 @@
     <section class="board-col">
       <p id="status" aria-live="polite"></p>
       <div id="board"></div>
+      <p id="lastmove" class="lastmove" aria-live="polite"></p>
+      <div id="moves" class="moves" aria-label="moves"></div>
       <div class="controls">
         <button class="btn" id="new" type="button">new game</button>
         <button class="btn" id="resign" type="button">resign</button>
         <button class="btn" id="copy" type="button">copy poem</button>
+        <button class="btn" id="max" type="button" aria-pressed="false">maximize board</button>
       </div>
       <div class="net">
         <p id="netinfo" aria-live="polite">local game. play on this screen, or start a room for a friend.</p>
