@@ -6,6 +6,8 @@ there's no clock, so take your time.
 
 ![a game in progress, with the board, moves, and poem panel](assets/screenshot.png)
 
+![the poem panel with good moves in mint and a bad move in pink](assets/poem-screenshot.png)
+
 ## running it
 
 open `index.html` in a browser. there's no build step. the first time you load the page, you need an internet connection so it can fetch chess.js, peerjs and the fonts.
