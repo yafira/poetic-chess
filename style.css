@@ -827,3 +827,105 @@ header p {
 .board-wrap + .controls {
   margin-top: 20px;
 }
+
+/* diagrams on the about page: simple boxes and arrows in the game's colors */
+.diagram {
+  margin: 1.6em 0;
+}
+.diagram svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.diagram figcaption {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 0.6em;
+  text-wrap: pretty;
+}
+.d-box {
+  fill: var(--panel);
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+.d-hi {
+  fill: var(--panel);
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+.d-good {
+  fill: var(--good);
+  stroke: var(--good);
+}
+.d-bad {
+  fill: var(--bad);
+  stroke: var(--bad);
+}
+.d-line {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  fill: none;
+}
+.d-arrow {
+  fill: var(--muted);
+}
+.d-txt {
+  fill: var(--text);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 14px;
+}
+.d-txt-dark {
+  fill: var(--bg);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 14px;
+}
+.d-label {
+  fill: var(--muted);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+}
+
+/* the title on the about page links home and turns mint on hover */
+header h1 a {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 0;
+}
+header h1 a:hover,
+header h1 a:focus-visible {
+  color: var(--accent);
+}
+
+/* a small cute illustration on the about page */
+.illo {
+  width: min(260px, 70vw);
+  margin: 1.6em auto;
+}
+.illo svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.illo-paper {
+  fill: var(--panel);
+  stroke: var(--light);
+  stroke-width: 3;
+}
+.illo-ink {
+  stroke: var(--muted);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.illo-pawn {
+  fill: var(--w);
+  stroke: var(--w-ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.illo-eye {
+  fill: var(--w-ink);
+}
+.illo-blush {
+  fill: var(--bad);
+  opacity: 0.8;
+}

@@ -15,7 +15,7 @@
   <body>
     <div class="wrap">
       <header>
-        <h1>poetic chess</h1>
+        <h1><a href="index.html">poetic chess</a></h1>
         <p>about the game</p>
       </header>
       <article class="about">
@@ -30,6 +30,38 @@
           everything else is calm. each move adds one line to a poem, and the
           line names the piece that moved.
         </p>
+        <figure class="diagram">
+          <svg viewBox="0 0 640 290" role="img" aria-label="flow: a move is good if it captures or checks, bad if the piece is left open, otherwise calm">
+            <defs>
+              <marker id="arr-judge" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M0,0 L10,5 L0,10 z" class="d-arrow" />
+              </marker>
+            </defs>
+            <rect class="d-box" x="20" y="40" width="130" height="44" rx="4" />
+            <text class="d-txt" x="85" y="67" text-anchor="middle">your move</text>
+            <rect class="d-box" x="190" y="40" width="170" height="44" rx="4" />
+            <text class="d-txt" x="275" y="67" text-anchor="middle">capture or check?</text>
+            <rect class="d-box" x="190" y="150" width="170" height="44" rx="4" />
+            <text class="d-txt" x="275" y="170" text-anchor="middle">is the piece</text>
+            <text class="d-txt" x="275" y="188" text-anchor="middle">left open?</text>
+            <rect class="d-good" x="440" y="40" width="170" height="44" rx="4" />
+            <text class="d-txt-dark" x="525" y="67" text-anchor="middle">good</text>
+            <rect class="d-bad" x="440" y="150" width="170" height="44" rx="4" />
+            <text class="d-txt-dark" x="525" y="177" text-anchor="middle">bad</text>
+            <rect class="d-box" x="190" y="240" width="170" height="44" rx="4" />
+            <text class="d-txt" x="275" y="267" text-anchor="middle">calm</text>
+            <line class="d-line" x1="150" y1="62" x2="190" y2="62" marker-end="url(#arr-judge)" />
+            <line class="d-line" x1="360" y1="62" x2="440" y2="62" marker-end="url(#arr-judge)" />
+            <text class="d-label" x="400" y="56" text-anchor="middle">yes</text>
+            <line class="d-line" x1="275" y1="84" x2="275" y2="150" marker-end="url(#arr-judge)" />
+            <text class="d-label" x="284" y="122">no</text>
+            <line class="d-line" x1="360" y1="172" x2="440" y2="172" marker-end="url(#arr-judge)" />
+            <text class="d-label" x="400" y="166" text-anchor="middle">yes</text>
+            <line class="d-line" x1="275" y1="194" x2="275" y2="240" marker-end="url(#arr-judge)" />
+            <text class="d-label" x="284" y="222">no</text>
+          </svg>
+          <figcaption>how a move is judged. a capture or check is good, and a move that leaves its piece open is bad.</figcaption>
+        </figure>
         <p>
           the story moves forward as you play. every three good or bad moves
           bring the story to a new stage, and each stage makes the lines more
@@ -38,6 +70,27 @@
           how the match is going. falling a rook or more behind leans toward
           horror, and winning the whole way leans toward heroic.
         </p>
+        <figure class="diagram">
+          <svg viewBox="0 0 640 150" role="img" aria-label="three stages: before three good or bad moves, after three, and after six">
+            <defs>
+              <marker id="arr-stage" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M0,0 L10,5 L0,10 z" class="d-arrow" />
+              </marker>
+            </defs>
+            <rect class="d-box" x="20" y="30" width="180" height="70" rx="4" />
+            <text class="d-txt" x="110" y="62" text-anchor="middle">stage 0</text>
+            <text class="d-label" x="110" y="84" text-anchor="middle">fewer than 3 moves</text>
+            <rect class="d-hi" x="230" y="30" width="180" height="70" rx="4" />
+            <text class="d-txt" x="320" y="62" text-anchor="middle">stage 1</text>
+            <text class="d-label" x="320" y="84" text-anchor="middle">after 3 moves</text>
+            <rect class="d-bad" x="440" y="30" width="180" height="70" rx="4" />
+            <text class="d-txt-dark" x="530" y="62" text-anchor="middle">stage 2</text>
+            <text class="d-txt-dark" x="530" y="84" text-anchor="middle">after 6 moves</text>
+            <line class="d-line" x1="200" y1="65" x2="230" y2="65" marker-end="url(#arr-stage)" />
+            <line class="d-line" x1="410" y1="65" x2="440" y2="65" marker-end="url(#arr-stage)" />
+          </svg>
+          <figcaption>each good or bad move counts toward the next stage. calm moves do not.</figcaption>
+        </figure>
         <p>
           while you play, the panel shows only the good and bad moves, colored
           so you can tell them apart. when the game ends, you can read the whole
@@ -99,6 +152,40 @@
           the number of options at each step is the branching factor, and a high
           branching factor makes that search very expensive.<a class="star" href="https://extension.wikiwand.com/en/Branching_factor" title="wikiwand: branching factor" aria-label="source: wikiwand">★</a>
         </p>
+        <figure class="diagram">
+          <svg viewBox="0 0 640 290" role="img" aria-label="a tree: the computer picks the move whose worst reply is best">
+            <rect class="d-box" x="260" y="16" width="120" height="36" rx="4" />
+            <text class="d-txt" x="320" y="40" text-anchor="middle">computer</text>
+            <line class="d-line" x1="320" y1="52" x2="110" y2="110" />
+            <line class="d-line" x1="320" y1="52" x2="320" y2="110" />
+            <line class="d-line" x1="320" y1="52" x2="530" y2="110" />
+            <rect class="d-box" x="45" y="110" width="130" height="36" rx="4" />
+            <text class="d-txt" x="110" y="134" text-anchor="middle">move A  -2</text>
+            <rect class="d-hi" x="255" y="110" width="130" height="36" rx="4" />
+            <text class="d-txt" x="320" y="134" text-anchor="middle">move B  +1</text>
+            <rect class="d-box" x="465" y="110" width="130" height="36" rx="4" />
+            <text class="d-txt" x="530" y="134" text-anchor="middle">move C  -4</text>
+            <line class="d-line" x1="90" y1="146" x2="80" y2="200" />
+            <line class="d-line" x1="130" y1="146" x2="170" y2="200" />
+            <line class="d-line" x1="290" y1="146" x2="290" y2="200" />
+            <line class="d-line" x1="350" y1="146" x2="370" y2="200" />
+            <line class="d-line" x1="500" y1="146" x2="500" y2="200" />
+            <line class="d-line" x1="560" y1="146" x2="560" y2="200" />
+            <rect class="d-box" x="50" y="200" width="60" height="32" rx="4" />
+            <text class="d-txt" x="80" y="221" text-anchor="middle">+1</text>
+            <rect class="d-box" x="110" y="200" width="60" height="32" rx="4" />
+            <text class="d-txt" x="140" y="221" text-anchor="middle">-2</text>
+            <rect class="d-box" x="260" y="200" width="60" height="32" rx="4" />
+            <text class="d-txt" x="290" y="221" text-anchor="middle">+3</text>
+            <rect class="d-box" x="320" y="200" width="60" height="32" rx="4" />
+            <text class="d-txt" x="350" y="221" text-anchor="middle">+1</text>
+            <rect class="d-box" x="470" y="200" width="60" height="32" rx="4" />
+            <text class="d-txt" x="500" y="221" text-anchor="middle">0</text>
+            <rect class="d-box" x="530" y="200" width="60" height="32" rx="4" />
+            <text class="d-txt" x="560" y="221" text-anchor="middle">-4</text>
+          </svg>
+          <figcaption>the computer looks at each of its moves, then at each reply. the reply that is worst for it sets the score of that move. it plays the move with the best score.</figcaption>
+        </figure>
         <p>
           turing saw chess as a test of machine intelligence. he thought of it as
           a way to test the true strength of an artificial brain.<a class="star" href="https://www.history.com/news/in-1950-alan-turing-created-a-chess-computer-program-that-prefigured-a-i" title="history.com: in 1950, alan turing created a chess computer program" aria-label="source: history.com">★</a>
@@ -139,6 +226,25 @@
           the idea is that a rule can push a writer toward ideas they would not
           have reached on their own.
         </p>
+
+        <figure class="illo">
+          <svg viewBox="0 0 300 220" role="img" aria-label="a small scroll with poem lines, and a cute pawn with blushing cheeks beside it">
+            <rect class="illo-paper" x="60" y="30" width="180" height="130" rx="8" />
+            <path class="illo-paper" d="M55.9 24.3 A5.18 5.18 0 1 1 64.1 24.3 A5.18 5.18 0 1 1 66.7 32.2 A5.18 5.18 0 1 1 60.0 37.0 A5.18 5.18 0 1 1 53.3 32.2 A5.18 5.18 0 1 1 55.9 24.3 Z" />
+            <line class="illo-ink" x1="86" y1="60" x2="200" y2="60" />
+            <line class="illo-ink" x1="86" y1="80" x2="180" y2="80" />
+            <line class="illo-ink" x1="86" y1="100" x2="212" y2="100" />
+            <line class="illo-ink" x1="86" y1="120" x2="150" y2="120" />
+            <g transform="translate(192 93) scale(2.4)">
+              <circle cx="20" cy="15" r="7" style="fill:var(--w);stroke:var(--w-ink);stroke-width:1.2" />
+              <rect x="12" y="22" width="16" height="10" rx="4" style="fill:var(--w);stroke:var(--w-ink);stroke-width:1.2;stroke-linejoin:round" />
+              <circle cx="17" cy="15" r="1.3" style="fill:var(--w-ink)" />
+              <circle cx="23" cy="15" r="1.3" style="fill:var(--w-ink)" />
+              <circle cx="14.4" cy="18" r="1.5" style="fill:#e58fb8;opacity:.55" />
+              <circle cx="25.6" cy="18" r="1.5" style="fill:#e58fb8;opacity:.55" />
+            </g>
+          </svg>
+        </figure>
 
         <h2>why poetry</h2>
         <p>
