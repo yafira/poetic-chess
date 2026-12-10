@@ -4,7 +4,7 @@ a chess board where every move writes a line of poetry. when the game ends, the 
 
 there's no clock, so take your time.
 
-![a game in progress, with the board, moves, and poem panel](screenshot.png)
+![a game in progress, with the board, moves, and poem panel](assets/screenshot.png)
 
 ## running it
 
