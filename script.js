@@ -550,16 +550,15 @@ function renderPoem() {
     return;
   }
   if (!isOver()) {
-    // while the game is going: one line per move, marked good or bad
-    beats.forEach((b, i) => {
+    // while the game is going: only the good and bad moves, labeled
+    const marked = beats.filter((b) => b.j !== "calm");
+    marked.forEach((b, i) => {
       const row = document.createElement("span");
-      row.className = "beat" + (i === beats.length - 1 ? " new" : "");
-      if (b.j !== "calm") {
-        const tag = document.createElement("span");
-        tag.className = `tag ${b.j}`;
-        tag.textContent = b.j;
-        row.appendChild(tag);
-      }
+      row.className = "beat" + (i === marked.length - 1 ? " new" : "");
+      const tag = document.createElement("span");
+      tag.className = `tag ${b.j}`;
+      tag.textContent = b.j;
+      row.appendChild(tag);
       row.appendChild(document.createTextNode(b.text));
       el.appendChild(row);
     });
