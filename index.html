@@ -42,6 +42,30 @@
               <span id="side" class="side" hidden></span
               ><span id="statustext"></span>
             </p>
+              <div class="opponent">
+              <div class="field">
+                <span>opponent</span>
+                <select class="code" id="opp">
+                  <option value="two" selected>two players</option>
+                  <option value="computer">computer</option>
+                </select>
+              </div>
+              <div class="field" id="level-field" hidden>
+                <span>level</span>
+                <select class="code" id="level">
+                  <option value="easy">easy</option>
+                  <option value="medium" selected>medium</option>
+                  <option value="hard">hard</option>
+                </select>
+              </div>
+              <div class="field" id="as-field" hidden>
+                <span>play as</span>
+                <select class="code" id="as">
+                  <option value="white" selected>white</option>
+                  <option value="black">black</option>
+                </select>
+              </div>
+              </div>
           </div>
           <div class="board-wrap">
             <div id="board"></div>
@@ -49,28 +73,6 @@
           <div class="controls">
             <button class="btn primary" id="new" type="button">new game</button>
             <button class="btn danger" id="resign" type="button">resign</button>
-            <div class="field">
-              <span>opponent</span>
-              <select class="code" id="opp">
-                <option value="two" selected>two players</option>
-                <option value="computer">computer</option>
-              </select>
-            </div>
-            <div class="field" id="level-field" hidden>
-              <span>level</span>
-              <select class="code" id="level">
-                <option value="easy">easy</option>
-                <option value="medium" selected>medium</option>
-                <option value="hard">hard</option>
-              </select>
-            </div>
-            <div class="field" id="as-field" hidden>
-              <span>play as</span>
-              <select class="code" id="as">
-                <option value="white" selected>white</option>
-                <option value="black">black</option>
-              </select>
-            </div>
             <div class="field">
               <span>genre</span>
               <select class="code" id="genre">

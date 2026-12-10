@@ -808,3 +808,22 @@ header p {
 .about li {
   margin-bottom: 10px;
 }
+
+/* opponent fields sit in the status row above the board */
+.opponent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 14px;
+}
+.status-row {
+  flex-wrap: wrap;
+}
+
+/* breathing room around the board */
+.status-row {
+  margin-bottom: 18px;
+}
+.board-wrap + .controls {
+  margin-top: 20px;
+}
