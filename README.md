@@ -12,9 +12,24 @@ open `index.html` in a browser. there's no build step. the first time you load t
 
 each move is judged as calm, good or bad. a capture or a check is good. a move that leaves the moved piece open to a capture is bad. the line for a move follows its judgment and names the piece that moved.
 
+```mermaid
+flowchart LR
+  A["your move"] --> B{"capture or check?"}
+  B -- yes --> G["good"]
+  B -- no --> C{"is the piece left open?"}
+  C -- yes --> D["bad"]
+  C -- no --> E["calm"]
+```
+
 captures, castling, promotion, check and the end of the game also add their own lines.
 
 every three good or bad moves, the story moves to a new stage, and that stage adds a line that changes the mood.
+
+```mermaid
+flowchart LR
+  S0["stage 0<br/>fewer than 3 good or bad moves"] -- "3 good or bad" --> S1["stage 1"]
+  S1 -- "6 good or bad" --> S2["stage 2"]
+```
 
 ### genre
 
@@ -52,6 +67,29 @@ the moves are listed above the poem, with the last move in words and the **l** s
 the icon at the end of the controls row, next to the tone setting, makes the board larger and hides the poem panel. press it again to go back. while the board is maximized, the newest line of the poem appears for a few seconds at the bottom of the page, like a subtitle.
 
 when a piece lands, its eyes glow mint for a moment. if your system has reduced motion turned on, they don't.
+
+## playing the computer
+
+pick **computer** in the opponent setting above the board. you can also pick a level (easy, medium or hard) and the color you play.
+
+the computer uses minimax with alpha-beta pruning. it scores each of its moves by the reply that is worst for it, then plays the best of those scores. easy looks one move ahead and sometimes picks a close move, medium looks two moves ahead, and hard looks three. no AI model is involved. the computer's moves are judged and written into the poem like yours.
+
+```mermaid
+flowchart TD
+  R["computer to move"] --> A["move A: -2"]
+  R --> B["move B: +1"]
+  R --> C["move C: -4"]
+  A --> A1["+1"]
+  A --> A2["-2"]
+  B --> B1["+3"]
+  B --> B2["+1"]
+  C --> C1["0"]
+  C --> C2["-4"]
+```
+
+in this tree, each of the computer's moves is scored by the reply that is worst for it, so A scores -2, B scores +1 and C scores -4. the computer plays B.
+
+changing the opponent, level or color starts a new game. the computer is off when you start or join a room.
 
 ## playing with a friend
 
