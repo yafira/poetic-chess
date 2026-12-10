@@ -227,7 +227,7 @@ main {
   gap: 20px;
 }
 .wrap.max .board-col {
-  max-width: min(92vw, calc(100vh - 330px));
+  max-width: min(92vw, calc(100vh - 240px), 820px);
 }
 .lastmove {
   margin: 12px 0 0;

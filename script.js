@@ -265,10 +265,7 @@ function renderBoard() {
         btn.classList.add("last");
       if (selected === name) btn.classList.add("sel");
       const t = targets.find((x) => x.to === name);
-      if (t)
-        btn.classList.add(
-          t.captured || t.flags.includes("e") ? "capture" : "target",
-        );
+      if (t) btn.classList.add("target");
       btn.setAttribute(
         "aria-label",
         name +
@@ -510,7 +507,7 @@ document.getElementById("copy").addEventListener("click", async (e) => {
 document.getElementById("max").addEventListener("click", (e) => {
   const btn = e.currentTarget;
   const on = document.querySelector(".wrap").classList.toggle("max");
-  btn.textContent = on ? "restore board" : "maximize board";
+  btn.textContent = on ? "shrink board" : "maximize board";
   btn.setAttribute("aria-pressed", String(on));
 });
 
