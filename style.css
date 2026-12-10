@@ -66,9 +66,28 @@ main {
     justify-items: center;
   }
 }
+/* the board is a fixed size, so it never stretches with the window or the text */
 .board-col {
-  width: 100%;
-  max-width: 480px;
+  width: min(480px, 92vw);
+}
+.side {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  border-radius: 50%;
+  border: 2px solid var(--muted);
+  vertical-align: -2px;
+}
+.side.w {
+  background: var(--w);
+}
+.side.b {
+  background: #120b1a;
+  border-color: var(--text);
+}
+.side[hidden] {
+  display: none;
 }
 #status {
   margin: 0 0 12px;
@@ -227,7 +246,7 @@ main {
   gap: 20px;
 }
 .wrap.max .board-col {
-  max-width: min(92vw, calc(100vh - 240px), 820px);
+  width: min(760px, 92vw, calc(100vh - 300px));
 }
 .lastmove {
   margin: 12px 0 0;
@@ -270,6 +289,29 @@ main {
   30% {
     fill: var(--accent);
   }
+}
+.beat {
+  display: block;
+  margin-bottom: 6px;
+}
+.beat.new {
+  animation: rise 0.8s ease both;
+}
+.tag {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 0 7px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  vertical-align: 1px;
+}
+.tag.good {
+  color: var(--accent);
+}
+.tag.bad {
+  color: var(--capture);
 }
 .panel h2 {
   margin: 0 0 14px;

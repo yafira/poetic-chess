@@ -73,79 +73,136 @@ const VERB = [
   "lets go slowly",
 ];
 
-// genres: each move is judged calm, good (a capture or check) or bad (a piece left hanging).
-// tokens: {piece} {cap} {adj} {noun} {verb} {stage}
-// stage is the mood word for how far the story has built. arc lines mark each new stage.
+// the story. every line is written about a named piece, so the poem follows the game.
+// tokens: {a} the moving piece, {b} the piece it takes, {v} the taken piece's kind,
+// {f} a piece that fell earlier, {s} the mover's side, {o} the other side,
+// {loser} {winner} for a resignation, {stage} the mood word, {adj} {noun} {verb} from the word banks.
+// judge: good (capture or check), bad (a piece left hanging), calm (anything else).
+// drama: each good or bad move is a beat. every three beats move the story to the next stage.
 const GENRES = {
   quiet: {
-    calm: [
-      "the {piece} takes one careful step",
-      "a {piece} leans ahead, {adj}, and {verb}",
-      "the {piece} keeps to its {adj} road",
-      "one small move, like a {noun} settling",
+    quiet: [
+      "{a} moves out, {adj} and careful",
+      "{a} takes its turn while the {o} side watches",
+      "{a} shifts, and the {s} line closes up behind it",
+      "{a} steps forward, and {verb}",
+      "{a} advances, thinking of the {noun}",
     ],
-    good: [
-      "the {piece} moves, {adj} and certain",
-      "the {noun} rises to meet the {piece}",
+    capture: [
+      "{a} takes {b}",
+      "{b} falls to {a}",
+      "{a} claims {b} from the board",
+      "{b} is taken, and {a} stands where it stood",
     ],
-    bad: [
-      "the {piece} is left out in the open, and the {noun} goes still",
-      "the {piece} steps somewhere it should not, {adj}",
+    loss: [
+      "the {o} side mourns the {v}",
+      "the {v} is gone, and the board feels emptier",
+      "one {v} fewer on the {o} side, and no one speaks of it",
+    ],
+    check: [
+      "the {o} king is pressed, and {a} keeps it there",
+      "{a} brings the {o} king under watch",
+      "the {o} king feels the cold of {noun}",
+    ],
+    exposed: [
+      "{a} is left out in the open, and the {o} side sees it",
+      "{a} has stepped where it cannot stay",
+    ],
+    climax: [
+      "every piece on the board is listening now",
+      "the {s} and {o} sides both wait for the next move",
+      "the game is at its edge, and {a} is in the middle of it",
     ],
     stage: ["", "", ""],
     arc: ["the air tightens", "the room holds its breath"],
   },
   romantic: {
-    calm: [
-      "the {piece} draws near, {adj} and patient",
-      "the {noun} passes between them, {stage}",
-      "the {piece} waits, and {verb}",
+    quiet: [
+      "{a} draws near, {adj} and patient",
+      "{a} reaches out, and the {o} side does not look away",
+      "{a} waits, {verb}, as if it has something to say",
+      "{a} lingers close to the {o} line",
     ],
-    good: [
-      "the {piece} reaches across, and the {noun} answers",
-      "something {adj} is claimed, and both hearts hurry",
+    capture: [
+      "{a} wins {b} and keeps it, like something claimed",
+      "{a} reaches across and takes {b}, and both hearts hurry",
+      "{b} is taken by {a}, and it is not cruelty, only longing",
     ],
-    bad: [
-      "the {piece} steps into the open, {stage}",
-      "the {piece} leaves itself bare, and the {noun} holds its breath",
+    loss: [
+      "the {o} side watches the {v} go and feels it in its chest",
+      "the {v} is gone, and a little of the {o} side goes with it",
+    ],
+    check: [
+      "{a} stands before the {o} king and will not step aside",
+      "the {o} king is caught, and {a} cannot look away",
+    ],
+    exposed: [
+      "{a} leaves itself bare, and the {o} side holds its breath",
+      "{a} steps into the open, {stage}",
+    ],
+    climax: [
+      "{a} and the {o} pieces are closer than they admit",
+      "everything tender on the board is at stake now",
     ],
     stage: ["tenderly", "with longing", "without a word left unsaid"],
-    arc: [
-      "something begins to glow between them",
-      "neither can look away now",
-    ],
+    arc: ["something begins to glow between them", "neither can look away now"],
   },
   tragic: {
-    calm: [
-      "the {piece} keeps still, {adj}, as the {noun} gathers",
-      "the {piece} goes on, not knowing what it carries",
+    quiet: [
+      "{a} keeps still, {adj}, as the {noun} gathers",
+      "{a} goes on, not knowing what it carries",
+      "{a} advances, and the {s} side feels the weight of it",
     ],
-    good: [
-      "the {piece} takes what it can, and a {noun} is paid for it",
-      "the {noun} falls, and something {adj} goes with it",
+    capture: [
+      "{a} takes what it can, and {b} is paid for it",
+      "{b} falls, and something {adj} goes with it",
+      "{a} takes {b}, and the win tastes of ash",
     ],
-    bad: [
-      "the {piece} is left hanging, and the {noun} begins to fall",
-      "the {piece} walks into the dark, {stage}",
+    loss: [
+      "the {o} side keeps the {v} in its memory, though it is gone",
+      "the {v} is lost, and the {o} side will not forget",
+    ],
+    check: [
+      "the {o} king is cornered, and {a} knows what it costs",
+      "{a} stands over the {o} king, and the {noun} falls quiet",
+    ],
+    exposed: [
+      "{a} is left hanging, and the {noun} begins to fall",
+      "{a} walks into the dark, {stage}",
+    ],
+    climax: [
+      "the {s} side has lost too much to turn back",
+      "the last pieces stand, and none of them is safe",
     ],
     stage: ["alone", "with nothing left to hold", "past any turning back"],
-    arc: [
-      "the first crack shows in the glass",
-      "there is no way back now",
-    ],
+    arc: ["the first crack shows in the glass", "there is no way back now"],
   },
   horror: {
-    calm: [
-      "the {piece} creeps closer, {adj}, and the {noun} goes still",
-      "something under the {noun} is watching the {piece}",
+    quiet: [
+      "{a} creeps closer, {adj}, and the {noun} goes still",
+      "something under the {noun} is watching {a}",
+      "{a} moves, and the board seems to lean toward it",
     ],
-    good: [
-      "the {piece} strikes, and somewhere below the {noun} screams",
-      "the {noun} whispers as the {piece} takes its due",
+    capture: [
+      "{a} strikes, and somewhere below the {noun} screams",
+      "{b} is taken, and the {noun} whispers its name",
+      "{a} takes {b}, and the board is not quite the same",
     ],
-    bad: [
-      "the {piece} walks alone into the dark, {stage}",
-      "the {piece} is left exposed, and the {noun} starts to count it",
+    loss: [
+      "the {v} does not come back, and the {o} side hears it knocking",
+      "the {o} side counts its losses, and the count is not finished",
+    ],
+    check: [
+      "the {o} king hears footsteps behind it",
+      "the {o} king is pinned, and {a} waits in the dark",
+    ],
+    exposed: [
+      "{a} walks alone into the dark, {stage}",
+      "{a} is left exposed, and the {noun} starts to count it",
+    ],
+    climax: [
+      "the walls are breathing now",
+      "there is no one left to pray to",
     ],
     stage: [
       "the walls are breathing now",
@@ -158,55 +215,99 @@ const GENRES = {
     ],
   },
   heroic: {
-    calm: [
-      "the {piece} rides out, {adj} and unafraid",
-      "the {piece} takes its place at the front, and {verb}",
+    quiet: [
+      "{a} rides out, {adj} and unafraid",
+      "{a} takes its place at the front, and {verb}",
+      "{a} advances, and the {s} side stands behind it",
     ],
-    good: [
-      "the {piece} strikes true, and the whole board stands to watch",
-      "the {piece} charges, and the {noun} rings out like a bell",
+    capture: [
+      "{a} strikes true, and the whole board stands to watch",
+      "{a} charges, and {b} falls before the {noun} rings",
+      "{a} takes {b}, and the {s} side cheers",
     ],
-    bad: [
-      "the {piece} stumbles, and the {noun} carries it on",
-      "the {piece} falls for a moment, then rises again",
+    loss: [
+      "the {o} side loses the {v} and steadies itself",
+      "the {v} falls, and the {o} side picks up the pieces",
+    ],
+    check: [
+      "{a} brings the {o} king to bay",
+      "the {o} king is cornered, and {a} does not waver",
+    ],
+    exposed: [
+      "{a} stumbles, and the {noun} carries it on",
+      "{a} falls for a moment, then rises again",
+    ],
+    climax: [
+      "the banners come out, one by one",
+      "the ending is already in sight",
     ],
     stage: ["bravely", "with the whole board watching", "to the last square"],
     arc: [
-      "the banners come out, one by one",
-      "the ending is already in sight",
+      "the first banner is raised over the board",
+      "the crowd can already see the ending",
     ],
   },
 };
 
-const CASTLE = () => "two pieces keep each other warm";
-const PROMO = () => "a pawn crosses over and is crowned, quietly";
-const adj = () => pick(TONE[temp].adj);
-const noun = () => pick(TONE[temp].noun);
+// lines that are the same in every genre
+const SHARED = {
+  open: [
+    "the board is set, and both sides wait",
+    "the {s} side makes the first move, and the room goes quiet",
+    "the first step is taken, carefully",
+  ],
+  castle: [
+    "the {s} king tucks in behind its rooks",
+    "the {s} king steps to safety, and its rooks close around it",
+  ],
+  promo: [
+    "a {s} pawn reaches the far edge and becomes a queen",
+    "the {s} pawn is crowned at last, quietly",
+  ],
+  mate: [
+    "the {o} king has nowhere left to go",
+    "the {s} side closes the last door on the {o} king",
+  ],
+  win: [
+    "{winner} carries the game home, softly",
+    "{winner} wins, and the story is finished",
+  ],
+  resign: [
+    "{loser} lays down the crown",
+    "{loser} sets down the crown, and the {winner} side takes the board",
+  ],
+  draw: [
+    "neither side can finish it, and the board goes still",
+    "the game settles into a stillness nobody can break",
+  ],
+  memory: [
+    "{f} is still remembered",
+    "the board keeps the place where {f} stood",
+    "{f} would have seen this coming",
+  ],
+};
+
+// fills the tokens in a line from the word banks and the story so far
 const fill = (t, ctx) =>
   t.replace(/\{(\w+)\}/g, (_, k) => {
-    if (k === "adj") return adj();
-    if (k === "noun") return noun();
+    if (k === "adj") return pick(TONE[temp].adj);
+    if (k === "noun") return pick(TONE[temp].noun);
     if (k === "verb") return pick(VERB);
     return ctx[k] ?? "";
   });
-const CAPTURE = (m) =>
-  pick([
-    `the ${NAMES[m.captured]}, ${adj()}, is carried away`,
-    `the ${noun()} goes quiet`,
-    "the board is a little lighter now",
-    `the ${NAMES[m.captured]} lets go of its square`,
-  ]);
-const CHECK = () =>
-  pick([
-    `the king feels the cold of ${noun()}`,
-    `the ${noun()} runs along the king's edge`,
-    "the king is watched, and knows it",
-  ]);
-const MATE = () => `and the ${noun()} comes to rest, at last`;
-const DRAW = () => "the board rests, and nothing is lost";
+
+// a line from a pool that hasn't been used yet in this game
+const say = (pool, ctx) => {
+  for (let i = 0; i < 40; i++) {
+    const line = fill(pick(pool), ctx);
+    if (!story.used.includes(line)) return line;
+  }
+  return `${fill(pick(pool), ctx)}, ${pick(VERB)}`;
+};
+
+const named = (c, t) => `the ${c === "w" ? "white" : "black"} ${NAMES[t]}`;
 const side = (c) => (c === "w" ? "white" : "black");
-const LOSE = (s) => `${s} sets down the crown, and ${pick(VERB)}`;
-const WIN = (s) => `${s} carries the game home, softly`;
+const other = (c) => (c === "w" ? "b" : "w");
 const resignText = (l, w) =>
   `${l} resigned. ${w} wins, and the poem is finished.`;
 
@@ -254,6 +355,10 @@ let peak = { w: 0, b: 0 };
 let minBal = { w: 99, b: 99 };
 let queenGone = { w: false, b: false };
 let justMoved = null;
+// fallen: pieces taken so far. used: every line written this game, so none repeats.
+let story = { fallen: [], used: [] };
+// beats: one line per move, with its judgment. shown while the game is going.
+let beats = [];
 
 // network state. myColor is set only when a room is in use.
 const ROOM = "poetic-chess-";
@@ -326,6 +431,8 @@ function attach(c, isHost) {
         peak,
         minBal,
         queenGone,
+        story,
+        beats,
       });
   });
   c.on("data", handle);
@@ -340,8 +447,10 @@ function attach(c, isHost) {
 // apply a message from the other player
 function handle(msg) {
   if (msg.type === "move") {
-    if (!applyMove(msg.from, msg.to)) return;
+    const m = applyMove(msg.from, msg.to);
+    if (!m) return;
     addLines(msg.lines);
+    beats.push({ j: m.feel.judge, text: msg.lines[0] });
   } else if (msg.type === "resign") {
     over = true;
     resultText = resignText(msg.loser, msg.winner);
@@ -359,6 +468,8 @@ function handle(msg) {
     peak = msg.peak || { w: 0, b: 0 };
     minBal = msg.minBal || { w: 99, b: 99 };
     queenGone = msg.queenGone || { w: false, b: false };
+    story = msg.story || { fallen: [], used: [] };
+    beats = msg.beats || [];
     lastMove = null;
     selected = null;
     targets = [];
@@ -370,9 +481,13 @@ function handle(msg) {
 function renderBoard() {
   const board = document.getElementById("board");
   board.innerHTML = "";
+  // black sees the board from their side, so their pieces sit at the bottom
+  const flip = myColor === "b";
   for (let r = 0; r < 8; r++) {
     for (let c = 0; c < 8; c++) {
-      const name = FILES[c] + (8 - r);
+      const fr = flip ? 7 - r : r;
+      const fc = flip ? 7 - c : c;
+      const name = FILES[fc] + (8 - fr);
       const p = game.get(name);
       const btn = document.createElement("button");
       btn.type = "button";
@@ -414,7 +529,12 @@ function renderStatus() {
   if (online() && !isOver())
     text +=
       game.turn() === myColor ? " your move." : " waiting for your friend.";
-  document.getElementById("status").textContent = text;
+  document.getElementById("statustext").textContent = text;
+  // a solid white or black dot shows which side you are, only when you're in a room
+  const dot = document.getElementById("side");
+  dot.hidden = !online();
+  dot.className = "side" + (myColor ? ` ${myColor === "w" ? "w" : "b"}` : "");
+  dot.title = myColor === "w" ? "you are white" : myColor === "b" ? "you are black" : "";
   const done = isOver();
   document.getElementById("ptitle").textContent = done
     ? "the poem"
@@ -429,6 +549,23 @@ function renderPoem() {
     el.innerHTML = '<p class="empty">no lines yet. make a move.</p>';
     return;
   }
+  if (!isOver()) {
+    // while the game is going: one line per move, marked good or bad
+    beats.forEach((b, i) => {
+      const row = document.createElement("span");
+      row.className = "beat" + (i === beats.length - 1 ? " new" : "");
+      if (b.j !== "calm") {
+        const tag = document.createElement("span");
+        tag.className = `tag ${b.j}`;
+        tag.textContent = b.j;
+        row.appendChild(tag);
+      }
+      row.appendChild(document.createTextNode(b.text));
+      el.appendChild(row);
+    });
+    return;
+  }
+  // once the game is finished: the whole poem
   for (let i = 0; i < poem.length; i += 4) {
     const stanza = document.createElement("div");
     stanza.className = "stanza";
@@ -483,6 +620,7 @@ function isOver() {
 function addLines(lines) {
   fresh = poem.length;
   poem.push(...lines);
+  story.used.push(...lines);
 }
 
 function onSquare(name) {
@@ -528,6 +666,7 @@ function applyMove(from, to) {
   lastMove = m;
   justMoved = m.to;
   history.push(m.san);
+  if (m.captured) story.fallen.push({ color: other(m.color), type: m.captured });
   // drama builds with each good or bad move. every three of them is a new stage.
   const j = judge(m);
   if (j !== "calm") drama++;
@@ -535,7 +674,7 @@ function applyMove(from, to) {
   const arc = stage > arcStage ? stage : 0;
   arcStage = Math.max(arcStage, stage);
   // queen tracking: taking a queen marks its side, and that side's queen back on the board is romantic
-  if (m.captured === "q") queenGone[m.color === "w" ? "b" : "w"] = true;
+  if (m.captured === "q") queenGone[other(m.color)] = true;
   const { score: bal, queen } = scan(m.color);
   peak[m.color] = Math.max(peak[m.color], bal);
   minBal[m.color] = Math.min(minBal[m.color], bal);
@@ -551,30 +690,49 @@ function applyMove(from, to) {
 }
 
 // lines are made by the player who moves, then sent along, so both poems match.
+// a move reads as one beat of the story: the main line says what happened,
+// and the lines after it add the reaction, the memory, or the ending.
 function buildLines(m) {
   const { judge: j, stage, arc } = m.feel;
   const G = GENRES[m.feel.genre];
+  const foe = other(m.color);
   const ctx = {
-    piece: NAMES[m.piece],
-    cap: m.captured ? NAMES[m.captured] : "",
-    stage: G.stage[stage],
+    a: named(m.color, m.piece),
+    b: m.captured ? named(foe, m.captured) : "",
+    v: m.captured ? NAMES[m.captured] : "",
+    s: side(m.color),
+    o: side(foe),
+    stage: G.stage[stage] ?? "",
   };
-  const out = [fill(pick(G[j]), ctx)];
-  if (m.flags.includes("k") || m.flags.includes("q")) out.push(CASTLE());
-  if (m.flags.includes("p")) out.push(PROMO());
-  if (m.captured) out.push(CAPTURE(m));
+  const out = [];
+  if (m.captured) {
+    out.push(say(G.capture, ctx));
+    out.push(say(G.loss, ctx));
+    // sometimes a piece that fell earlier comes back to mind
+    const earlier = story.fallen.slice(0, -1);
+    if (earlier.length && Math.random() < 0.4) {
+      const f = pick(earlier);
+      out.push(say(SHARED.memory, { ...ctx, f: named(f.color, f.type) }));
+    }
+    if (game.in_check()) out.push(say(G.check, ctx));
+  } else if (game.in_check() && !game.in_checkmate()) {
+    out.push(say(G.check, ctx));
+  } else if (j === "bad") {
+    out.push(say(G.exposed, ctx));
+  } else if (history.length <= 2) {
+    out.push(say(SHARED.open, ctx));
+  } else {
+    out.push(say(stage === 2 ? G.climax : G.quiet, ctx));
+  }
+  if (m.flags.includes("k") || m.flags.includes("q")) out.push(say(SHARED.castle, ctx));
+  if (m.flags.includes("p")) out.push(say(SHARED.promo, ctx));
   if (arc) out.push(fill(G.arc[arc - 1], ctx));
   if (game.in_checkmate()) {
-    out.push(MATE());
-    out.push(LOSE(side(game.turn())));
-    out.push(WIN(side(m.color)));
-  } else if (game.in_check()) out.push(CHECK());
-  else if (
-    game.in_stalemate() ||
-    game.in_draw() ||
-    game.in_threefold_repetition()
-  )
-    out.push(DRAW());
+    out.push(say(SHARED.mate, ctx));
+    out.push(say(SHARED.win, { ...ctx, winner: ctx.s, loser: ctx.o }));
+  } else if (game.in_stalemate() || game.in_draw() || game.in_threefold_repetition()) {
+    out.push(say(SHARED.draw, ctx));
+  }
   return out;
 }
 
@@ -584,6 +742,7 @@ function play(from, to) {
   if (!m) return;
   const lines = buildLines(m);
   addLines(lines);
+  beats.push({ j: m.feel.judge, text: lines[0] });
   send({ type: "move", from, to, lines });
   renderAll();
 }
@@ -596,7 +755,8 @@ function resign() {
   selected = null;
   targets = [];
   resultText = resignText(side(loser), side(winner));
-  const lines = [LOSE(side(loser)), WIN(side(winner))];
+  const ctx = { loser: side(loser), winner: side(winner) };
+  const lines = [say(SHARED.resign, ctx), say(SHARED.win, ctx)];
   addLines(lines);
   send({ type: "resign", loser: side(loser), winner: side(winner), lines });
   renderAll();
@@ -617,6 +777,8 @@ function resetState() {
   peak = { w: 0, b: 0 };
   minBal = { w: 99, b: 99 };
   queenGone = { w: false, b: false };
+  story = { fallen: [], used: [] };
+  beats = [];
 }
 
 function newGame() {
