@@ -19,6 +19,13 @@ flowchart LR
   B -- no --> C{"is the piece left open?"}
   C -- yes --> D["bad"]
   C -- no --> E["calm"]
+  classDef box fill:#241a33,stroke:#a895bd,color:#eee4f7
+  classDef good fill:#c4f6e6,stroke:#c4f6e6,color:#1c1427
+  classDef bad fill:#e9a6d8,stroke:#e9a6d8,color:#1c1427
+  classDef hi fill:#241a33,stroke:#9fdcc4,color:#eee4f7
+  class A,B,C,E box
+  class G good
+  class D bad
 ```
 
 captures, castling, promotion, check and the end of the game also add their own lines.
@@ -29,6 +36,12 @@ every three good or bad moves, the story moves to a new stage, and that stage ad
 flowchart LR
   S0["stage 0<br/>fewer than 3 good or bad moves"] -- "3 good or bad" --> S1["stage 1"]
   S1 -- "6 good or bad" --> S2["stage 2"]
+  classDef box fill:#241a33,stroke:#a895bd,color:#eee4f7
+  classDef good fill:#c4f6e6,stroke:#c4f6e6,color:#1c1427
+  classDef bad fill:#e9a6d8,stroke:#e9a6d8,color:#1c1427
+  classDef hi fill:#241a33,stroke:#9fdcc4,color:#eee4f7
+  class S0,S1 box
+  class S2 hi
 ```
 
 ### genre
@@ -85,6 +98,12 @@ flowchart TD
   B --> B2["+1"]
   C --> C1["0"]
   C --> C2["-4"]
+  classDef box fill:#241a33,stroke:#a895bd,color:#eee4f7
+  classDef good fill:#c4f6e6,stroke:#c4f6e6,color:#1c1427
+  classDef bad fill:#e9a6d8,stroke:#e9a6d8,color:#1c1427
+  classDef hi fill:#241a33,stroke:#9fdcc4,color:#eee4f7
+  class R,A,B,C,A1,A2,B1,B2,C1,C2 box
+  class B hi
 ```
 
 in this tree, each of the computer's moves is scored by the reply that is worst for it, so A scores -2, B scores +1 and C scores -4. the computer plays B.
