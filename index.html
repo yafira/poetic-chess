@@ -1,73 +1,97 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>poetic chess</title>
-<meta name="description" content="every move writes a line. no clock, take your time.">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta property="og:type" content="website">
-<meta property="og:title" content="poetic chess">
-<meta property="og:description" content="every move writes a line. no clock, take your time.">
-<meta property="og:image" content="og-image.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="og-image.png">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<div class="wrap">
-  <header>
-    <h1>poetic chess</h1>
-    <p>every move writes a line. no clock, take your time.</p>
-  </header>
-  <main>
-    <section class="board-col">
-      <p id="status" aria-live="polite"><span id="side" class="side" hidden></span><span id="statustext"></span></p>
-      <div id="board"></div>
-      <p id="lastmove" class="lastmove" aria-live="polite"></p>
-      <div id="moves" class="moves" aria-label="moves"></div>
-      <div class="controls">
-        <button class="btn" id="new" type="button">new game</button>
-        <button class="btn" id="resign" type="button">resign</button>
-        <button class="btn" id="copy" type="button">copy poem</button>
-        <button class="btn" id="max" type="button" aria-pressed="false">maximize board</button>
-      </div>
-      <div class="controls">
-        <select class="code" id="genre" aria-label="genre">
-          <option value="auto" selected>auto</option>
-          <option value="quiet">quiet</option>
-          <option value="romantic">romantic</option>
-          <option value="tragic">tragic</option>
-          <option value="horror">horror</option>
-          <option value="heroic">heroic</option>
-        </select>
-        <select class="code" id="temp" aria-label="line temperature">
-          <option value="warm">warm</option>
-          <option value="neutral" selected>neutral</option>
-          <option value="cool">cool</option>
-        </select>
-      </div>
-      <div class="net">
-        <p id="netinfo" aria-live="polite">local game. play on this screen, or start a room for a friend.</p>
-        <div class="controls">
-          <button class="btn" id="host" type="button">start a room</button>
-          <input class="code" id="code" type="text" placeholder="room code" aria-label="room code" maxlength="8" autocomplete="off">
-          <button class="btn" id="join" type="button">join</button>
-        </div>
-      </div>
-    </section>
-    <aside class="panel" aria-label="poem">
-      <h2 id="ptitle">the poem, so far</h2>
-      <div class="poem" id="poem"></div>
-    </aside>
-  </main>
-</div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>poetic chess</title>
+    <meta
+      name="description"
+      content="every move writes a line. no clock, take your time."
+    />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="poetic chess" />
+    <meta
+      property="og:description"
+      content="every move writes a line. no clock, take your time."
+    />
+    <meta property="og:image" content="og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="og-image.png" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1>poetic chess</h1>
+        <p>every move writes a line. no clock, take your time.</p>
+      </header>
+      <main>
+        <section class="board-col">
+          <p id="status" aria-live="polite">
+            <span id="side" class="side" hidden></span
+            ><span id="statustext"></span>
+          </p>
+          <div id="board"></div>
+          <p id="lastmove" class="lastmove" aria-live="polite"></p>
+          <div id="moves" class="moves" aria-label="moves"></div>
+          <div class="controls">
+            <button class="btn" id="new" type="button">new game</button>
+            <button class="btn" id="resign" type="button">resign</button>
+            <button class="btn" id="copy" type="button">copy poem</button>
+            <button class="btn" id="max" type="button" aria-pressed="false">
+              maximize board
+            </button>
+          </div>
+          <div class="controls">
+            <select class="code" id="genre" aria-label="genre">
+              <option value="auto" selected>auto</option>
+              <option value="quiet">quiet</option>
+              <option value="romantic">romantic</option>
+              <option value="tragic">tragic</option>
+              <option value="horror">horror</option>
+              <option value="heroic">heroic</option>
+            </select>
+            <select class="code" id="temp" aria-label="line temperature">
+              <option value="warm">warm</option>
+              <option value="neutral" selected>neutral</option>
+              <option value="cool">cool</option>
+            </select>
+          </div>
+          <div class="net">
+            <p id="netinfo" aria-live="polite">
+              local game. play on this screen, or start a room for a friend.
+            </p>
+            <div class="controls">
+              <button class="btn" id="host" type="button">start a room</button>
+              <input
+                class="code"
+                id="code"
+                type="text"
+                placeholder="room code"
+                aria-label="room code"
+                maxlength="8"
+                autocomplete="off"
+              />
+              <button class="btn" id="join" type="button">join</button>
+            </div>
+          </div>
+        </section>
+        <aside class="panel" aria-label="poem">
+          <h2 id="ptitle">the poem, so far</h2>
+          <div class="poem" id="poem"></div>
+        </aside>
+      </main>
+    </div>
 
-<script src="script.js"></script>
-</body>
+    <script src="script.js"></script>
+  </body>
 </html>
