@@ -271,6 +271,9 @@ main {
   color: var(--b);
   --ink: var(--b-ink);
 }
+.field[hidden] {
+  display: none;
+}
 .field {
   display: inline-flex;
   flex-direction: column;
@@ -774,6 +777,19 @@ header p {
 .about-link a,
 .about a {
   color: var(--accent);
+}
+/* source stars: a small star after a claim, the link opens on click */
+.about a.star {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 0;
+  font-size: 0.8em;
+  margin-left: 0.2em;
+  vertical-align: 0.15em;
+}
+.about a.star:hover,
+.about a.star:focus-visible {
+  color: var(--bad);
 }
 .about {
   width: min(640px, 92vw);
