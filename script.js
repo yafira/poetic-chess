@@ -295,6 +295,8 @@ const SHARED = {
     "{f} is still remembered",
     "the board keeps the place where {f} stood",
     "{f} would have seen this coming",
+    "nobody speaks of {f}, but the board remembers",
+    "the square where {f} fell is still warm",
   ],
 };
 
@@ -984,7 +986,10 @@ function applyMove(from, to) {
   lastMove = m;
   justMoved = m.to;
   history.push(m.san);
-  if (m.captured) story.fallen.push({ color: other(m.color), type: m.captured });
+  if (m.captured) {
+    story.fallen.push({ color: other(m.color), type: m.captured });
+    story.fallenAt = history.length;
+  }
   // drama builds with each good or bad move. every three of them is a new stage.
   const j = judge(m);
   if (j !== "calm") drama++;
@@ -1043,6 +1048,11 @@ function buildLines(m) {
     // most calm lines come from the genre's own chain, the rest from its pools
     const fresh = Math.random() < 0.6 ? chainLine(m.feel.genre, ctx) : null;
     out.push(fresh ?? say(stage === 2 ? G.climax : G.quiet, ctx));
+  }
+  // the reply right after a capture often remembers the piece that fell, so the poem connects
+  const fell = story.fallen[story.fallen.length - 1];
+  if (!m.captured && fell && story.fallenAt && history.length - story.fallenAt === 1 && Math.random() < 0.7) {
+    out.push(say(SHARED.memory, { ...ctx, f: named(fell.color, fell.type) }));
   }
   if (m.flags.includes("k") || m.flags.includes("q")) out.push(say(SHARED.castle, ctx));
   if (m.flags.includes("p")) out.push(say(SHARED.promo, ctx));
