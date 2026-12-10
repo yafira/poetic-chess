@@ -258,6 +258,19 @@ main {
   min-height: 0;
   max-height: 38vh;
 }
+/* eyes flash mint when a piece lands on a square */
+.piece.glow [style="fill:var(--ink)"] {
+  animation: eyeglow 1.6s ease-out 1;
+}
+@keyframes eyeglow {
+  0%,
+  100% {
+    fill: var(--ink);
+  }
+  30% {
+    fill: var(--accent);
+  }
+}
 .panel h2 {
   margin: 0 0 14px;
   font-size: 13px;

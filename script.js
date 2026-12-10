@@ -253,6 +253,7 @@ let arcStage = 0;
 let peak = { w: 0, b: 0 };
 let minBal = { w: 99, b: 99 };
 let queenGone = { w: false, b: false };
+let justMoved = null;
 
 // network state. myColor is set only when a room is in use.
 const ROOM = "poetic-chess-";
@@ -389,7 +390,7 @@ function renderBoard() {
             : " empty"),
       );
       if (p)
-        btn.innerHTML = `<svg class="piece ${p.color === "w" ? "w" : "b"}" viewBox="0 0 40 40" aria-hidden="true">${SHAPES[p.type]}</svg>`;
+        btn.innerHTML = `<svg class="piece${justMoved === name ? " glow" : ""} ${p.color === "w" ? "w" : "b"}" viewBox="0 0 40 40" aria-hidden="true">${SHAPES[p.type]}</svg>`;
       btn.addEventListener("click", () => onSquare(name));
       board.appendChild(btn);
     }
@@ -468,6 +469,8 @@ function renderMoves() {
 
 function renderAll() {
   renderBoard();
+  // the eyes glow only on the render right after a move, not on every redraw
+  justMoved = null;
   renderStatus();
   renderPoem();
   renderMoves();
@@ -523,6 +526,7 @@ function applyMove(from, to) {
   selected = null;
   targets = [];
   lastMove = m;
+  justMoved = m.to;
   history.push(m.san);
   // drama builds with each good or bad move. every three of them is a new stage.
   const j = judge(m);
