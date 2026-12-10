@@ -45,6 +45,14 @@ const ADJ = [
   "mossy",
   "silver",
   "patient",
+  "dusty",
+  "warm",
+  "hushed",
+  "gentle",
+  "blue",
+  "paper",
+  "glass",
+  "faint",
 ];
 const NOUN = [
   "light",
@@ -55,6 +63,14 @@ const NOUN = [
   "rain",
   "breath",
   "lantern",
+  "ember",
+  "tide",
+  "clover",
+  "fog",
+  "ink",
+  "snow",
+  "bell",
+  "ash",
 ];
 const VERB = [
   "leans in",
@@ -63,25 +79,63 @@ const VERB = [
   "turns toward the window",
   "lifts one hand",
   "listens",
+  "sways a little",
+  "waits by the door",
+  "tilts its head",
+  "remembers something",
+  "takes a breath",
+  "lets go slowly",
 ];
 
 const LINE = {
-  p: (m) => `the ${pick(ADJ)} pawn steps to ${m.to}, and ${pick(VERB)}`,
-  n: (m) => `a horse made of ${pick(NOUN)} hops over to ${m.to}`,
-  b: (m) => `the bishop slides along a ${pick(ADJ)} diagonal to ${m.to}`,
-  r: (m) => `the rook draws a line of ${pick(NOUN)} to ${m.to}`,
-  q: (m) => `the queen moves, ${pick(ADJ)} and certain, to ${m.to}`,
-  k: (m) => `the king ${pick(VERB)}, one step toward ${m.to}`,
+  p: (m) =>
+    pick([
+      `the ${pick(ADJ)} pawn steps to ${m.to}, and ${pick(VERB)}`,
+      `one small step to ${m.to}, like a sentence beginning`,
+      `a pawn moves on to ${m.to}; ${pick(NOUN)} follows`,
+    ]),
+  n: (m) =>
+    pick([
+      `a horse made of ${pick(NOUN)} hops over to ${m.to}`,
+      `the horse leaps and lands softly on ${m.to}`,
+      `${pick(ADJ)} hooves of ${pick(NOUN)} touch down on ${m.to}`,
+    ]),
+  b: (m) =>
+    pick([
+      `the bishop slides along a ${pick(ADJ)} diagonal to ${m.to}`,
+      `the bishop walks a path of ${pick(NOUN)} to ${m.to}`,
+    ]),
+  r: (m) =>
+    pick([
+      `the rook draws a line of ${pick(NOUN)} to ${m.to}`,
+      `the rook runs straight and ${pick(ADJ)} to ${m.to}`,
+    ]),
+  q: (m) =>
+    pick([
+      `the queen moves, ${pick(ADJ)} and certain, to ${m.to}`,
+      `the queen glides to ${m.to} like ${pick(NOUN)} over water`,
+    ]),
+  k: (m) =>
+    pick([
+      `the king ${pick(VERB)}, one step toward ${m.to}`,
+      `the king steps to ${m.to} and ${pick(VERB)}`,
+    ]),
 };
 const CASTLE = () => "two pieces keep each other warm";
 const PROMO = () => "a pawn crosses over and is crowned, quietly";
-const CAPTURE = () =>
+const CAPTURE = (m) =>
   pick([
-    `something ${pick(ADJ)} is carried away`,
+    `the ${NAMES[m.captured]}, ${pick(ADJ)}, is carried away`,
     `a ${pick(NOUN)} goes quiet`,
     "the board is a little lighter now",
+    `the ${NAMES[m.captured]} lets go of its square`,
   ]);
-const CHECK = () => `the king feels the cold of ${pick(NOUN)}`;
+const CHECK = () =>
+  pick([
+    `the king feels the cold of ${pick(NOUN)}`,
+    `a ${pick(NOUN)} runs along the king's edge`,
+    "the king is watched, and knows it",
+  ]);
 const MATE = () => `and the ${pick(NOUN)} comes to rest, at last`;
 const DRAW = () => "the board rests, and nothing is lost";
 const side = (c) => (c === "w" ? "white" : "black");
@@ -99,6 +153,7 @@ let poem = [];
 let fresh = 0;
 let over = false;
 let resultText = "";
+let moveCount = 0;
 
 // network state. myColor is set only when a room is in use.
 const ROOM = "poetic-chess-";
@@ -158,7 +213,8 @@ function attach(c, isHost) {
         ? `room ${roomCode} connected. you are white.`
         : "connected. you are black.",
     );
-    if (isHost) send({ type: "sync", fen: game.fen(), poem, over, resultText });
+    if (isHost)
+      send({ type: "sync", fen: game.fen(), poem, over, resultText, moveCount });
   });
   c.on("data", handle);
   c.on("close", () => {
@@ -185,6 +241,7 @@ function handle(msg) {
     poem = msg.poem;
     over = msg.over;
     resultText = msg.resultText;
+    moveCount = msg.moveCount || 0;
     lastMove = null;
     selected = null;
     targets = [];
@@ -318,6 +375,7 @@ function applyMove(from, to) {
   selected = null;
   targets = [];
   lastMove = m;
+  moveCount++;
   if (game.in_checkmate()) {
     over = true;
     resultText = `checkmate. ${side(m.color)} wins, and the poem is finished.`;
@@ -330,7 +388,7 @@ function buildLines(m) {
   const out = [LINE[m.piece](m)];
   if (m.flags.includes("k") || m.flags.includes("q")) out.push(CASTLE());
   if (m.flags.includes("p")) out.push(PROMO());
-  if (m.captured) out.push(CAPTURE());
+  if (m.captured) out.push(CAPTURE(m));
   if (game.in_checkmate()) {
     out.push(MATE());
     out.push(LOSE(side(game.turn())));
@@ -378,6 +436,7 @@ function resetState() {
   fresh = 0;
   over = false;
   resultText = "";
+  moveCount = 0;
 }
 
 function newGame() {
@@ -398,7 +457,15 @@ document
 document.getElementById("copy").addEventListener("click", async (e) => {
   const btn = e.currentTarget;
   if (!poem.length) return;
-  const text = [];
+  const when = new Date().toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+  const moves = `${moveCount} ${moveCount === 1 ? "move" : "moves"}`;
+  const head = ["poetic chess", when, moves];
+  if (resultText) head.push(resultText);
+  const text = [head.join("\n")];
   for (let i = 0; i < poem.length; i += 4)
     text.push(poem.slice(i, i + 4).join("\n"));
   try {
