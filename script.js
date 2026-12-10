@@ -646,6 +646,32 @@ function renderPoem() {
   }
 }
 
+// draws an arrow from the last move's start square to its end square
+function showLastArrow() {
+  if (!lastMove) return;
+  const board = document.getElementById("board");
+  board.querySelectorAll(".arrow").forEach((n) => n.remove());
+  const flip = myColor === "b";
+  const center = (sq) => {
+    const fc = FILES.indexOf(sq[0]);
+    const fr = 8 - Number(sq[1]);
+    return [(flip ? 7 - fc : fc) + 0.5, (flip ? 7 - fr : fr) + 0.5];
+  };
+  const [x1, y1] = center(lastMove.from);
+  const [x2, y2] = center(lastMove.to);
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("class", "arrow");
+  svg.setAttribute("viewBox", "0 0 8 8");
+  svg.setAttribute("aria-hidden", "true");
+  svg.innerHTML =
+    '<defs><marker id="head" markerUnits="userSpaceOnUse" markerWidth="0.6" markerHeight="0.6" refX="0.3" refY="0.3" orient="auto">' +
+    '<path d="M0,0 L0.6,0.3 L0,0.6 z" fill="#9fdcc4"/></marker></defs>' +
+    `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#9fdcc4" stroke-width="0.16" stroke-linecap="round" marker-end="url(#head)"/>`;
+  board.appendChild(svg);
+  setTimeout(() => svg.remove(), 2500);
+}
+
 function renderMoves() {
   const list = document.getElementById("moves");
   const last = document.getElementById("lastmove");
@@ -670,7 +696,7 @@ function renderMoves() {
   // the last move in plain words: who moved what, and where to where
   if (lastMove) {
     const side = lastMove.color === "w" ? "white" : "black";
-    last.textContent = `last move: ${side} ${NAMES[lastMove.piece]}, ${lastMove.from} to ${lastMove.to}`;
+    last.textContent = `last move: ${side} ${NAMES[lastMove.piece]}, ${lastMove.from} to ${lastMove.to} (press l to see it)`;
   } else {
     last.textContent = `last move: ${history[history.length - 1]}`;
   }
@@ -902,6 +928,13 @@ document.getElementById("copy").addEventListener("click", async (e) => {
   setTimeout(() => {
     btn.textContent = "copy poem";
   }, 1600);
+});
+
+// press l to flash the last move as an arrow on the board
+document.addEventListener("keydown", (e) => {
+  if (e.key.toLowerCase() !== "l" || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName)) return;
+  showLastArrow();
 });
 
 document.getElementById("max").addEventListener("click", (e) => {

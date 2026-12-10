@@ -107,6 +107,7 @@ main {
   min-height: 1.6em;
 }
 #board {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(8, 1fr);
   grid-template-rows: repeat(8, 1fr);
@@ -141,6 +142,24 @@ main {
   border-bottom: 1px dotted var(--accent);
   padding: 0 2px;
   cursor: pointer;
+}
+.arrow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+  animation: arrowfade 2.5s ease forwards;
+}
+@keyframes arrowfade {
+  0%,
+  70% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 .coord {
   position: absolute;
