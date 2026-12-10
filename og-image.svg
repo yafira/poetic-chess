@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#1c1427"/>
+  <g fill="#e4d6f4" transform="translate(330 120) scale(4.4)">
+    <circle cx="14" cy="6" r="1.8"/><circle cx="20" cy="4" r="1.8"/><circle cx="26" cy="6" r="1.8"/>
+    <circle cx="20" cy="14" r="6"/><ellipse cx="20" cy="25" rx="11" ry="8"/>
+    <circle cx="17" cy="23" r="1" fill="#2a1d3d"/><circle cx="23" cy="23" r="1" fill="#2a1d3d"/>
+  </g>
+  <g fill="#e4d6f4" transform="translate(730 120) scale(4.4)">
+    <path d="M20 4 V11 M16.5 7.5 H23.5" stroke="#9fdcc4" stroke-width="2" stroke-linecap="round"/>
+    <rect x="10" y="16" width="20" height="16" rx="7"/>
+    <circle cx="17" cy="24" r="1.2" fill="#2a1d3d"/><circle cx="23" cy="24" r="1.2" fill="#2a1d3d"/>
+  </g>
+  <text x="600" y="470" text-anchor="middle" font-family="Liberation Mono, DejaVu Sans Mono, monospace" font-size="72" fill="#e4d6f4">poetic chess</text>
+  <text x="600" y="540" text-anchor="middle" font-family="Liberation Mono, DejaVu Sans Mono, monospace" font-size="30" fill="#9476b6">every move writes a line. no clock, take your time.</text>
+</svg>
